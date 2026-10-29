@@ -2,7 +2,7 @@ import { createClient } from "redis";
 
 const redis = createClient({
   socket: {
-    host: "localhost",
+    host: "172.23.32.1",
     port: 6379,
   },
 });
