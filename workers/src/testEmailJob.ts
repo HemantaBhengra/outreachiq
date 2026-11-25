@@ -1,7 +1,7 @@
 
 import { emailQueue } from "./lib/queue";
 
-async function main() {
+async function main() { 
   try {
     const job = await emailQueue.add(
       {
@@ -9,6 +9,7 @@ async function main() {
         campaignId: "campaign-001",
         subject: "Retry test",
         body: "Testing retries",
+        forceFailure: true,
       },
       {
         attempts: 3,

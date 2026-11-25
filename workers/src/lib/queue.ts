@@ -28,4 +28,11 @@ export const campaignQueue = new Queue("campaigns",{
     }
 })
 
-export default {emailQueue,campaignQueue}
+export const failedEmailsQueue = new Queue("failed-emails",{
+    redis:{
+        host:"172.23.32.1",
+        port:6379,     
+    }
+})
+
+export default {emailQueue,campaignQueue,failedEmailsQueue}
