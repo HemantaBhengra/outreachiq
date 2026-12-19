@@ -1,38 +1,46 @@
 import Queue from "bull";
-import { redis } from "./redis";
-// import constom_error from "../types/error"
+import { workerEnv } from "../config/env";
+import { ProviderThrottleError } from "../types/error";
 
-// Email job Queue 
-export const emailQueue = new Queue("emails",{
-    redis:{
-        host:"172.23.32.1",
-        port:6379,
-    },
-    settings:{
-        backoffStrategies:{
-            custom:(attemptsMade,err,job)=>{
-                if(err.name == "InvalidEmailDataError"){
-                    return -1
-                }
-                return 1000*2**(attemptsMade-1)
-            }
+const redisConfig = {
+  host: workerEnv.REDIS_HOST,
+  port: workerEnv.REDIS_PORT,
+};
+
+// Email job Queue with provider rate limiting and error-aware backoff
+export const emailQueue = new Queue("emails", {
+  redis: redisConfig,
+  limiter: {
+    max: workerEnv.EMAIL_RATE_LIMIT_MAX,
+    duration: workerEnv.EMAIL_RATE_LIMIT_DURATION_MS,
+  },
+  settings: {
+    backoffStrategies: {
+      custom: (attemptsMade, err) => {
+        if (err.name === "InvalidEmailDataError") {
+          return -1;
         }
-    }
-})
+        if (err.name === "ProviderThrottleError") {
+          const throttleErr = err as ProviderThrottleError;
+          if (throttleErr.retryAfterMs && throttleErr.retryAfterMs > 0) {
+            return throttleErr.retryAfterMs;
+          }
+          return Math.max(5000, 2000 * 2 ** (attemptsMade - 1));
+        }
+        return 1000 * 2 ** (attemptsMade - 1);
+      },
+    },
+  },
+});
 
-// Campaing job queue
-export const campaignQueue = new Queue("campaigns",{
-    redis:{
-        host:"172.23.32.1",
-        port:6379,
-    }
-})
+// Campaign job queue
+export const campaignQueue = new Queue("campaigns", {
+  redis: redisConfig,
+});
 
-export const failedEmailsQueue = new Queue("failed-emails",{
-    redis:{
-        host:"172.23.32.1",
-        port:6379,     
-    }
-})
+// Dead Letter Queue for permanently failed email jobs
+export const failedEmailsQueue = new Queue("failed-emails", {
+  redis: redisConfig,
+});
 
-export default {emailQueue,campaignQueue,failedEmailsQueue}
+export default { emailQueue, campaignQueue, failedEmailsQueue };

@@ -7,6 +7,10 @@ generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
 }
+generator workerClient {
+  provider = "prisma-client"
+  output   = "../../workers/src/generated/prisma"
+}
 
 datasource db {
   provider = "postgresql"
@@ -50,5 +54,16 @@ model User {
   updatedAt      DateTime @updatedAt
 
   @@index([email])
+}
+
+model EmailDelivery {
+  id             String   @id @default(cuid())
+  idempotencyKey String   @unique
+  campaignId     String?
+  email          String   
+  status         String @default("pending")
+  sentAt         DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 

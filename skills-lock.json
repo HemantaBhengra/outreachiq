@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "kshv-taste": {
+      "source": "keshav-exe/taste-skill",
+      "commit": "f3a7cd13ba958201711cf53e0154d2f0f645a792",
+      "sourceType": "github",
+      "skillPath": "kshv-taste/SKILL.md",
+      "computedHash": "662ac8db3d77c17b40c1aedf9c97add926bb2b1f414e508df9d3a53fc585f362"
+    }
+  }
+}

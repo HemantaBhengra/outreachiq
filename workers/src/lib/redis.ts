@@ -1,12 +1,13 @@
 import { createClient } from "redis";
+import { workerEnv } from "../config/env";
 
 const redis = createClient({
   socket: {
-    host: "172.23.32.1",
-    port: 6379,
+    host: workerEnv.REDIS_HOST,
+    port: workerEnv.REDIS_PORT,
   },
 });
 
 redis.on("error", (err) => console.log("Redis Client Error", err));
 
-export { redis }
+export { redis };
