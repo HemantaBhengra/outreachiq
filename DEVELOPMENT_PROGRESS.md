@@ -13,7 +13,7 @@
 - [x] **Day 6 — Express architecture**: Centralized `AppError` classes and status-mapped `errorHandler` (`400`/`401`/`403`/`404`/`409`/`500`), fixed Express 5 `204` response chaining, fixed `lead.controller` `userId` assignment, fixed Redis paginated cache keys & `scanIterator` invalidation, added resilient rate limiter, added `/health` & `/ready` endpoints, and removed `hashedPassword` from auth responses.
 - [x] **Day 7 — Campaign management**: Enforced campaign ownership (`403 Forbidden` / `404 NotFound`) on `getById`/`update`/`delete`, removed `userId` from `updateCampaignSchema`, implemented lifecycle state machine (`draft -> queued -> processing -> completed`, plus `paused` & `failed`), added `PATCH /:id`, `PATCH /:id/status`, `POST /:id/pause`, `POST /:id/resume`, and unit tests (`api/src/tests/campaign.service.test.ts`).
 - [x] **Day 8 — Lead management**: Enforced lead ownership (`403`/`404`), duplicate email handling (`409 ConflictError` + normalized lowercase emails), paginated/searchable/filterable `GET /leads` (`page`, `limit`, `search`, `status`, `campaignId`), `PATCH /leads/:id`, and CSV bulk import `POST /leads/import` (`api/src/tests/lead.service.test.ts`).
-- [ ] **Day 9 — Campaign execution**
+- [x] **Day 9 — Campaign execution**: Wired Bull `emailQueue` producer into `api/` (`api/src/lib/queue.ts`), implemented `POST /campaigns/:id/launch` (`202 Accepted` with ownership check, duplicate launch `409`, eligible lead filtering, deterministic `jobId`, and partial/total enqueue failure handling) and `GET /campaigns/:id/stats` (`api/src/tests/campaign.service.test.ts`).
 
 ## Phase 3 — Database and Security
 

@@ -106,6 +106,55 @@ export class CampaignRepository {
     return campaign;
   }
 
+  async findEligibleRecipients(campaignId: string, userId: string) {
+    return await prisma.lead.findMany({
+      where: {
+        campaignId,
+        userId,
+        status: { in: ["pending", "failed"] },
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        company: true,
+      },
+    });
+  }
+
+  async getStats(campaignId: string) {
+    const [leadGroups, deliveryGroups] = await Promise.all([
+      prisma.lead.groupBy({
+        by: ["status"],
+        where: { campaignId },
+        _count: { _all: true },
+      }),
+      prisma.emailDelivery.groupBy({
+        by: ["status"],
+        where: { campaignId },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const leadCounts: Record<string, number> = {};
+    for (const g of leadGroups) {
+      leadCounts[g.status] = g._count._all;
+    }
+
+    const deliveryCounts: Record<string, number> = {};
+    for (const g of deliveryGroups) {
+      deliveryCounts[g.status] = g._count._all;
+    }
+
+    return {
+      totalLeads: Object.values(leadCounts).reduce((a, b) => a + b, 0),
+      pendingLeads: leadCounts.pending ?? 0,
+      sentDeliveries: deliveryCounts.sent ?? 0,
+      processingDeliveries: deliveryCounts.processing ?? 0,
+      failedDeliveries: deliveryCounts.failed ?? 0,
+    };
+  }
+
   async delete(id: string): Promise<Campaign> {
     const campaign = await prisma.campaign.delete({
       where: { id },

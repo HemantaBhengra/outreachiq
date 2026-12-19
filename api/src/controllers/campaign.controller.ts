@@ -75,6 +75,22 @@ class CampaignController {
     res.status(200).json(campaign);
   });
 
+  launch = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params as { id: string };
+    const userId = req.userId as string;
+    const result = await campaignService.launchCampaign(id, userId);
+
+    res.status(202).json(result);
+  });
+
+  stats = asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params as { id: string };
+    const userId = req.userId as string;
+    const stats = await campaignService.getCampaignStats(id, userId);
+
+    res.status(200).json(stats);
+  });
+
   delete = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params as { id: string };
     const userId = req.userId as string;

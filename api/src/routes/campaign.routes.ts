@@ -36,8 +36,10 @@ router.patch(
   validate(updateCampaignStatusSchema),
   campaignController.updateStatus
 );
+router.post("/:id/launch", authMiddleware, campaignController.launch);
 router.post("/:id/pause", authMiddleware, campaignController.pause);
 router.post("/:id/resume", authMiddleware, campaignController.resume);
+router.get("/:id/stats", authMiddleware, campaignController.stats);
 router.delete("/:id", authMiddleware, campaignController.delete);
 
 export default router;
