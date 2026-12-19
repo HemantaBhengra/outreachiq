@@ -1,12 +1,13 @@
 import { userRepository } from "../repositories/users.repository";
-import { hashPassword, verifyPassword } from "../utils/password";
+import { ConflictError, UnauthorizedError } from "../utils/errors";
 import { generateToken } from "../utils/jwt";
+import { hashPassword, verifyPassword } from "../utils/password";
 
 export class UserService {
   async signup(email: string, password: string) {
     const existingUser = await userRepository.findByEmail(email);
     if (existingUser) {
-      throw new Error("User already exists");
+      throw new ConflictError("User already exists");
     }
 
     const hashedPassword = await hashPassword(password);
@@ -18,23 +19,39 @@ export class UserService {
 
     const token = generateToken(user.id);
 
-    return { user, token };
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      token,
+    };
   }
 
   async login(email: string, password: string) {
     const user = await userRepository.findByEmail(email);
     if (!user) {
-      throw new Error("User not found");
+      throw new UnauthorizedError("Invalid email or password");
     }
 
     const isValid = await verifyPassword(password, user.hashedPassword);
     if (!isValid) {
-      throw new Error("Invalid password");
+      throw new UnauthorizedError("Invalid email or password");
     }
 
     const token = generateToken(user.id);
 
-    return { user, token };
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      token,
+    };
   }
 }
 

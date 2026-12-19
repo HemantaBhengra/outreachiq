@@ -1,6 +1,29 @@
-import { Campaign, CreateCampaignInput } from "../types/campaign.types";
 import { prisma } from "../lib/prisma";
 import { redis } from "../lib/redis";
+import {
+  Campaign,
+  CreateCampaignInput,
+  UpdateCampaignInput,
+} from "../types/campaign.types";
+
+async function invalidateUserCampaignCache(userId: string): Promise<void> {
+  if (!redis.isOpen) return;
+
+  try {
+    const keys: string[] = [];
+    for await (const key of redis.scanIterator({
+      MATCH: `campaigns:${userId}:*`,
+      COUNT: 100,
+    })) {
+      keys.push(String(key));
+    }
+    if (keys.length > 0) {
+      await redis.del(keys);
+    }
+  } catch (error) {
+    console.warn("Failed to invalidate campaign cache:", error);
+  }
+}
 
 export class CampaignRepository {
   async create(data: CreateCampaignInput): Promise<Campaign> {
@@ -14,41 +37,50 @@ export class CampaignRepository {
       },
     });
 
-    console.log(`CACHE INVALIDATED: campaigns:${data.userId}:*`)
-    await redis.del(`campaign:${data.userId}:*`);
+    await invalidateUserCampaignCache(data.userId);
     return campaign;
   }
 
   async findAll(
     userId: string,
     page: number = 1,
-    limit: number = 10,
+    limit: number = 10
   ): Promise<{ campaigns: Campaign[]; total: number }> {
-    const cacheKey = `campaign:${userId}`;
-    const cached = await redis.get(cacheKey);
-    if (cached) {
-      console.log(`Cache hit: ${cacheKey}`);
-      return JSON.parse(cached);
+    const cacheKey = `campaigns:${userId}:${page}:${limit}`;
+
+    if (redis.isOpen) {
+      try {
+        const cached = await redis.get(cacheKey);
+        if (cached) {
+          return JSON.parse(cached) as { campaigns: Campaign[]; total: number };
+        }
+      } catch (error) {
+        console.warn("Campaign cache read failed:", error);
+      }
     }
-    console.log(`Cache miss: ${cacheKey}`);
 
     const skip = (page - 1) * limit;
+    const [total, campaigns] = await Promise.all([
+      prisma.campaign.count({ where: { userId } }),
+      prisma.campaign.findMany({
+        where: { userId },
+        include: { leads: true },
+        skip,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
 
-    const total = await prisma.campaign.count({ where: { userId } });
+    const result = { campaigns, total };
 
-    const campaign = await prisma.campaign.findMany({
-      where: {
-        userId,
-      },
-      include: {
-        leads: true,
-      },
-      skip,
-      take: limit,
-      orderBy: { createdAt: "desc" },
-    });
-    const result = { campaign, total };
-    await redis.setEx(cacheKey, 300, JSON.stringify(result));
+    if (redis.isOpen) {
+      try {
+        await redis.setEx(cacheKey, 300, JSON.stringify(result));
+      } catch (error) {
+        console.warn("Campaign cache write failed:", error);
+      }
+    }
+
     return result;
   }
 
@@ -61,7 +93,7 @@ export class CampaignRepository {
     });
   }
 
-  async update(id: string,data: Partial<CreateCampaignInput>,): Promise<Campaign> {
+  async update(id: string, data: UpdateCampaignInput): Promise<Campaign> {
     const campaign = await prisma.campaign.update({
       where: { id },
       data,
@@ -70,8 +102,7 @@ export class CampaignRepository {
       },
     });
 
-    console.log(`CACHE INVALIDATED: campaigns:${campaign.userId}:*`)
-    await redis.del(`campaigns:${campaign.userId}:*`);
+    await invalidateUserCampaignCache(campaign.userId);
     return campaign;
   }
 
@@ -83,8 +114,7 @@ export class CampaignRepository {
       },
     });
 
-    console.log(`CACHE INVALIDATED: campaigns:${campaign.userId}:*`)
-    await redis.del(`campaigns:${campaign.userId}:*`);
+    await invalidateUserCampaignCache(campaign.userId);
     return campaign;
   }
 }

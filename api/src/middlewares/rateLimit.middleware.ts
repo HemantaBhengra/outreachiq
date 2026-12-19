@@ -1,25 +1,32 @@
-import { redis } from "../lib/redis";
 import { NextFunction, Request, Response } from "express";
+import { redis } from "../lib/redis";
 
 export const rateLimit = async (
   req: Request,
   res: Response,
-  next: NextFunction,
+  next: NextFunction
 ) => {
-  const clientIp = req.ip;
-  const key = `rate-limit:${clientIp}`;
-
-  const count = await redis.incr(key);
-
-  if (count === 1) {
-    await redis.expire(key, 60);
+  if (!redis.isOpen) {
+    return next();
   }
 
-  if (count > 100) {
-    return res
-      .status(429)
-      .json({ message: "Too many request. Try again later." });
+  try {
+    const clientIp = req.ip || "unknown";
+    const key = `rate-limit:${clientIp}`;
+
+    const count = await redis.incr(key);
+    if (count === 1) {
+      await redis.expire(key, 60);
+    }
+
+    if (count > 100) {
+      return res
+        .status(429)
+        .json({ message: "Too many requests. Try again later." });
+    }
+  } catch (error) {
+    console.warn("Rate limiter Redis error (failing open):", error);
   }
 
-  next();
+  return next();
 };

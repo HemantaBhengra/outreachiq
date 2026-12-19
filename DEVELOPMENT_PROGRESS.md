@@ -6,13 +6,13 @@
 - [x] **Day 2 — Retry strategies and DLQ**: Custom exponential backoff, `InvalidEmailDataError` non-retryable handling, DLQ insertion, `workers/src/recoverEmailJob.ts`.
 - [x] **Day 3 — Idempotency and duplicate prevention**: Atomic DB claiming, Prisma `P2002` handling, duplicate skipping without DLQ insertion, `sent`/`failed` status transitions, stale `processing` recovery (`workers/src/services/idempotency.service.ts`, `workers/src/workers/emailWorker.ts`, verified via `workers/src/testIdempotency.ts`).
 - [x] **Day 4 — Worker concurrency and rate limiting**: Env-driven Bull concurrency (`EMAIL_WORKER_CONCURRENCY`), Bull queue `limiter` (`EMAIL_RATE_LIMIT_MAX` / `EMAIL_RATE_LIMIT_DURATION_MS`), `ProviderThrottleError` backoff, env-based Redis config (`workers/src/config/env.ts`, `workers/src/lib/queue.ts`, `workers/src/lib/redis.ts`, `workers/src/types/error.ts`, `workers/src/workers/emailWorker.ts`, verified via `workers/src/testConcurrency.ts`).
-- [ ] **Day 5 — Graceful shutdown**
+- [x] **Day 5 — Graceful shutdown**: Idempotent `SIGINT`/`SIGTERM` shutdown closing Bull queues (`emailQueue`, `campaignQueue`, `failedEmailsQueue`), Redis client, and Prisma with timeout guard, plus `stalled`/`error` queue listeners (`workers/src/lib/shutdown.ts`, `workers/src/index.ts`, `workers/src/workers/emailWorker.ts`, verified via `workers/src/testShutdown.ts`).
 
 ## Phase 2 — Core API Development
 
-- [ ] **Day 6 — Express architecture**
-- [ ] **Day 7 — Campaign management**
-- [ ] **Day 8 — Lead management**
+- [x] **Day 6 — Express architecture**: Centralized `AppError` classes and status-mapped `errorHandler` (`400`/`401`/`403`/`404`/`409`/`500`), fixed Express 5 `204` response chaining, fixed `lead.controller` `userId` assignment, fixed Redis paginated cache keys & `scanIterator` invalidation, added resilient rate limiter, added `/health` & `/ready` endpoints, and removed `hashedPassword` from auth responses.
+- [x] **Day 7 — Campaign management**: Enforced campaign ownership (`403 Forbidden` / `404 NotFound`) on `getById`/`update`/`delete`, removed `userId` from `updateCampaignSchema`, implemented lifecycle state machine (`draft -> queued -> processing -> completed`, plus `paused` & `failed`), added `PATCH /:id`, `PATCH /:id/status`, `POST /:id/pause`, `POST /:id/resume`, and unit tests (`api/src/tests/campaign.service.test.ts`).
+- [x] **Day 8 — Lead management**: Enforced lead ownership (`403`/`404`), duplicate email handling (`409 ConflictError` + normalized lowercase emails), paginated/searchable/filterable `GET /leads` (`page`, `limit`, `search`, `status`, `campaignId`), `PATCH /leads/:id`, and CSV bulk import `POST /leads/import` (`api/src/tests/lead.service.test.ts`).
 - [ ] **Day 9 — Campaign execution**
 
 ## Phase 3 — Database and Security
