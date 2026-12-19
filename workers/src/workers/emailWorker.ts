@@ -80,6 +80,14 @@ emailQueue.on("completed", (job, result) => {
   console.log("completed:job.id", job.id, result);
 });
 
+emailQueue.on("stalled", (job) => {
+  console.warn(`Stalled job detected: ${job.id} (${job.data?.email ?? "unknown"})`);
+});
+
+emailQueue.on("error", (error) => {
+  console.error("Email queue connection error:", error.message);
+});
+
 emailQueue.on("failed", async (job, err) => {
   console.log("Failed job ID:", job?.id);
   console.log("Attempts made:", job?.attemptsMade);
