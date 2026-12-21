@@ -23,6 +23,34 @@ function makeLead(overrides: Partial<Lead> = {}): Lead {
 }
 
 describe("LeadService — Ownership, Duplicates & CSV Import (Day 8)", () => {
+  it("rejects assigning or importing a lead into another user's campaign", async () => {
+    const repo = {
+      campaignBelongsToUser: vi.fn().mockResolvedValue(false),
+      findById: vi.fn().mockResolvedValue(makeLead()),
+    } as unknown as LeadRepository;
+    const service = new LeadService(repo);
+
+    await expect(
+      service.createLead({
+        email: "new@example.com",
+        name: "New Lead",
+        company: "Example",
+        userId: "user_1",
+        campaignId: "foreign_campaign",
+      })
+    ).rejects.toThrow(NotFoundError);
+    await expect(
+      service.updateLead("lead_1", "user_1", { campaignId: "foreign_campaign" })
+    ).rejects.toThrow(NotFoundError);
+    await expect(
+      service.importLeadsFromCsv(
+        "user_1",
+        "email,name,company\na@example.com,A,Example",
+        "foreign_campaign"
+      )
+    ).rejects.toThrow(NotFoundError);
+  });
+
   it("throws ConflictError when creating a lead with a duplicate email", async () => {
     const repo = {
       findByEmail: vi.fn().mockResolvedValue(makeLead()),
@@ -59,6 +87,7 @@ describe("LeadService — Ownership, Duplicates & CSV Import (Day 8)", () => {
   it("imports valid CSV rows, skips duplicates, and reports invalid rows", async () => {
     const repo = {
       createManyIgnoreDuplicates: vi.fn().mockResolvedValue(2),
+      campaignBelongsToUser: vi.fn().mockResolvedValue(true),
     } as unknown as LeadRepository;
     const service = new LeadService(repo);
 

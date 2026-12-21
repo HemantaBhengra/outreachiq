@@ -1,5 +1,6 @@
 import { createClient } from "redis";
 import { workerEnv } from "../config/env";
+import { log } from "./logger";
 
 const redis = createClient({
   socket: {
@@ -8,6 +9,9 @@ const redis = createClient({
   },
 });
 
-redis.on("error", (err) => console.log("Redis Client Error", err));
+redis.on("error", (error) => log("error", "redis_client_error", {
+  errorType: error.name,
+  errorCode: "code" in error && typeof error.code === "string" ? error.code : undefined,
+}));
 
 export { redis };

@@ -7,6 +7,8 @@ export interface LeadRecord {
   company: string;
   userId?: string | null;
   campaignId?: string | null;
+  consentAt?: string | null;
+  consentSource?: string | null;
   status: LeadStatus;
   createdAt: string;
   updatedAt: string;
@@ -17,6 +19,8 @@ export interface CreateLeadDto {
   name: string;
   company: string;
   campaignId?: string | null;
+  consentAt?: string | null;
+  consentSource?: string | null;
 }
 
 export interface UpdateLeadDto {
@@ -24,6 +28,8 @@ export interface UpdateLeadDto {
   name?: string;
   company?: string;
   campaignId?: string | null;
+  consentAt?: string | null;
+  consentSource?: string | null;
   status?: LeadStatus;
 }
 

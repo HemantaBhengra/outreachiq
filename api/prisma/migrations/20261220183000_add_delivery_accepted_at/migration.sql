@@ -1,0 +1,2 @@
+ALTER TABLE "EmailDelivery"
+  ADD COLUMN IF NOT EXISTS "acceptedAt" TIMESTAMP(3);

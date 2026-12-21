@@ -1,21 +1,39 @@
 import { userRepository } from "../repositories/users.repository";
-import { ConflictError, UnauthorizedError } from "../utils/errors";
+import { redis } from "../lib/redis";
+import {
+  ConflictError,
+  ServiceUnavailableError,
+  UnauthorizedError,
+} from "../utils/errors";
 import { generateToken } from "../utils/jwt";
 import { hashPassword, verifyPassword } from "../utils/password";
 
 export class UserService {
   async signup(email: string, password: string) {
-    const existingUser = await userRepository.findByEmail(email);
-    if (existingUser) {
-      throw new ConflictError("User already exists");
-    }
-
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await userRepository.findByEmail(normalizedEmail);
+    if (existingUser) throw new ConflictError("User already exists");
     const hashedPassword = await hashPassword(password);
 
-    const user = await userRepository.create({
-      email,
-      password: hashedPassword,
-    });
+    let user;
+    try {
+      user = await userRepository.create({
+        email: normalizedEmail,
+        password: hashedPassword,
+      });
+    } catch (error) {
+      // The unique index is the race-safe authority if concurrent signups pass
+      // the existence check at the same time.
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictError("User already exists");
+      }
+      throw error;
+    }
 
     const token = generateToken(user.id);
 
@@ -31,7 +49,7 @@ export class UserService {
   }
 
   async login(email: string, password: string) {
-    const user = await userRepository.findByEmail(email);
+    const user = await userRepository.findByEmail(email.trim().toLowerCase());
     if (!user) {
       throw new UnauthorizedError("Invalid email or password");
     }
@@ -52,6 +70,26 @@ export class UserService {
       },
       token,
     };
+  }
+
+  async getProfile(userId: string) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new UnauthorizedError("Invalid or expired token");
+    return {
+      id: user.id,
+      email: user.email,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+  }
+
+  async logout(tokenId: string, expiresAt: number): Promise<void> {
+    const ttlSeconds = Math.ceil(expiresAt - Date.now() / 1000);
+    if (ttlSeconds <= 0) return;
+    if (!redis.isOpen) {
+      throw new ServiceUnavailableError("Session revocation is unavailable");
+    }
+    await redis.setEx(`auth:revoked:${tokenId}`, ttlSeconds, "revoked");
   }
 }
 

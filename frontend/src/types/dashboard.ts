@@ -1,4 +1,11 @@
-export type CampaignStatus = 'draft' | 'active' | 'paused' | 'completed';
+export type CampaignStatus =
+  | 'draft'
+  | 'active'
+  | 'queued'
+  | 'processing'
+  | 'paused'
+  | 'completed'
+  | 'failed';
 
 export type EmailActivityStatus = 'sent' | 'pending' | 'processing' | 'failed';
 

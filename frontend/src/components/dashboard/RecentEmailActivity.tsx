@@ -31,7 +31,7 @@ export function RecentEmailActivity({ items }: RecentEmailActivityProps) {
           <EmptyState
             icon={Mail}
             title="No email activity yet"
-            description="Worker dispatches will appear here once a campaign starts."
+            description="Worker queue jobs will appear here once a campaign starts."
           />
         </div>
       ) : (

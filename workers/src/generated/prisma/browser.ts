@@ -13,10 +13,15 @@
  * 🟢 You can import this file directly.
  */
 
-import * as Prisma from './internal/prismaNamespaceBrowser.js'
+import * as Prisma from './internal/prismaNamespaceBrowser.ts'
 export { Prisma }
-export * as $Enums from './enums.js'
-export * from './enums.js';
+export * as $Enums from './enums.ts'
+export * from './enums.ts';
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
 /**
  * Model Campaign
  * 
@@ -28,12 +33,17 @@ export type Campaign = Prisma.CampaignModel
  */
 export type Lead = Prisma.LeadModel
 /**
- * Model User
- * 
- */
-export type User = Prisma.UserModel
-/**
  * Model EmailDelivery
  * 
  */
 export type EmailDelivery = Prisma.EmailDeliveryModel
+/**
+ * Model EmailEvent
+ * 
+ */
+export type EmailEvent = Prisma.EmailEventModel
+/**
+ * Model SuppressionList
+ * 
+ */
+export type SuppressionList = Prisma.SuppressionListModel

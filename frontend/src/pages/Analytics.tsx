@@ -231,6 +231,7 @@ export function Analytics() {
               }
             />
             <div className="px-4 py-4">
+              {scaledSeries.length === 0 ? <div className="flex h-64 items-center justify-center rounded-lg bg-[#F8FAFC] px-6 text-center text-sm text-[#64748B]">Daily delivery history is not available from the current analytics endpoint yet.</div> : (
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
@@ -287,6 +288,7 @@ export function Analytics() {
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
+              )}
             </div>
           </Card>
 

@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Lead
@@ -32,6 +32,8 @@ export type LeadMinAggregateOutputType = {
   userId: string | null
   campaignId: string | null
   status: string | null
+  consentAt: Date | null
+  consentSource: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +46,8 @@ export type LeadMaxAggregateOutputType = {
   userId: string | null
   campaignId: string | null
   status: string | null
+  consentAt: Date | null
+  consentSource: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +60,8 @@ export type LeadCountAggregateOutputType = {
   userId: number
   campaignId: number
   status: number
+  consentAt: number
+  consentSource: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -70,6 +76,8 @@ export type LeadMinAggregateInputType = {
   userId?: true
   campaignId?: true
   status?: true
+  consentAt?: true
+  consentSource?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +90,8 @@ export type LeadMaxAggregateInputType = {
   userId?: true
   campaignId?: true
   status?: true
+  consentAt?: true
+  consentSource?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +104,8 @@ export type LeadCountAggregateInputType = {
   userId?: true
   campaignId?: true
   status?: true
+  consentAt?: true
+  consentSource?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -179,6 +191,8 @@ export type LeadGroupByOutputType = {
   userId: string | null
   campaignId: string | null
   status: string
+  consentAt: Date | null
+  consentSource: string | null
   createdAt: Date
   updatedAt: Date
   _count: LeadCountAggregateOutputType | null
@@ -212,8 +226,11 @@ export type LeadWhereInput = {
   userId?: Prisma.StringNullableFilter<"Lead"> | string | null
   campaignId?: Prisma.StringNullableFilter<"Lead"> | string | null
   status?: Prisma.StringFilter<"Lead"> | string
+  consentAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  consentSource?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
 }
 
@@ -225,8 +242,11 @@ export type LeadOrderByWithRelationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  consentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  consentSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
   campaign?: Prisma.CampaignOrderByWithRelationInput
 }
 
@@ -241,8 +261,11 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.StringNullableFilter<"Lead"> | string | null
   campaignId?: Prisma.StringNullableFilter<"Lead"> | string | null
   status?: Prisma.StringFilter<"Lead"> | string
+  consentAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  consentSource?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
 }, "id" | "email">
 
@@ -254,6 +277,8 @@ export type LeadOrderByWithAggregationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  consentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  consentSource?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LeadCountOrderByAggregateInput
@@ -272,6 +297,8 @@ export type LeadScalarWhereWithAggregatesInput = {
   userId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   campaignId?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Lead"> | string
+  consentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lead"> | Date | string | null
+  consentSource?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Lead"> | Date | string
 }
@@ -281,10 +308,12 @@ export type LeadCreateInput = {
   email: string
   name: string
   company: string
-  userId?: string | null
   status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutLeadsInput
   campaign?: Prisma.CampaignCreateNestedOneWithoutLeadsInput
 }
 
@@ -296,6 +325,8 @@ export type LeadUncheckedCreateInput = {
   userId?: string | null
   campaignId?: string | null
   status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -305,10 +336,12 @@ export type LeadUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   company?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutLeadsNestedInput
   campaign?: Prisma.CampaignUpdateOneWithoutLeadsNestedInput
 }
 
@@ -320,6 +353,8 @@ export type LeadUncheckedUpdateInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -332,6 +367,8 @@ export type LeadCreateManyInput = {
   userId?: string | null
   campaignId?: string | null
   status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -341,8 +378,9 @@ export type LeadUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   company?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -355,6 +393,8 @@ export type LeadUncheckedUpdateManyInput = {
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -377,6 +417,8 @@ export type LeadCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  consentAt?: Prisma.SortOrder
+  consentSource?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -389,6 +431,8 @@ export type LeadMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  consentAt?: Prisma.SortOrder
+  consentSource?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -401,8 +445,52 @@ export type LeadMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  consentAt?: Prisma.SortOrder
+  consentSource?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type LeadCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutUserInput, Prisma.LeadUncheckedCreateWithoutUserInput> | Prisma.LeadCreateWithoutUserInput[] | Prisma.LeadUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutUserInput | Prisma.LeadCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.LeadCreateManyUserInputEnvelope
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+}
+
+export type LeadUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutUserInput, Prisma.LeadUncheckedCreateWithoutUserInput> | Prisma.LeadCreateWithoutUserInput[] | Prisma.LeadUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutUserInput | Prisma.LeadCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.LeadCreateManyUserInputEnvelope
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+}
+
+export type LeadUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutUserInput, Prisma.LeadUncheckedCreateWithoutUserInput> | Prisma.LeadCreateWithoutUserInput[] | Prisma.LeadUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutUserInput | Prisma.LeadCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.LeadUpsertWithWhereUniqueWithoutUserInput | Prisma.LeadUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.LeadCreateManyUserInputEnvelope
+  set?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  disconnect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  delete?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  update?: Prisma.LeadUpdateWithWhereUniqueWithoutUserInput | Prisma.LeadUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.LeadUpdateManyWithWhereWithoutUserInput | Prisma.LeadUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+}
+
+export type LeadUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutUserInput, Prisma.LeadUncheckedCreateWithoutUserInput> | Prisma.LeadCreateWithoutUserInput[] | Prisma.LeadUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutUserInput | Prisma.LeadCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.LeadUpsertWithWhereUniqueWithoutUserInput | Prisma.LeadUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.LeadCreateManyUserInputEnvelope
+  set?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  disconnect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  delete?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  update?: Prisma.LeadUpdateWithWhereUniqueWithoutUserInput | Prisma.LeadUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.LeadUpdateManyWithWhereWithoutUserInput | Prisma.LeadUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
 }
 
 export type LeadCreateNestedManyWithoutCampaignInput = {
@@ -447,8 +535,81 @@ export type LeadUncheckedUpdateManyWithoutCampaignNestedInput = {
   deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type LeadCreateWithoutUserInput = {
+  id?: string
+  email: string
+  name: string
+  company: string
+  status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campaign?: Prisma.CampaignCreateNestedOneWithoutLeadsInput
+}
+
+export type LeadUncheckedCreateWithoutUserInput = {
+  id?: string
+  email: string
+  name: string
+  company: string
+  campaignId?: string | null
+  status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LeadCreateOrConnectWithoutUserInput = {
+  where: Prisma.LeadWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeadCreateWithoutUserInput, Prisma.LeadUncheckedCreateWithoutUserInput>
+}
+
+export type LeadCreateManyUserInputEnvelope = {
+  data: Prisma.LeadCreateManyUserInput | Prisma.LeadCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type LeadUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.LeadWhereUniqueInput
+  update: Prisma.XOR<Prisma.LeadUpdateWithoutUserInput, Prisma.LeadUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.LeadCreateWithoutUserInput, Prisma.LeadUncheckedCreateWithoutUserInput>
+}
+
+export type LeadUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.LeadWhereUniqueInput
+  data: Prisma.XOR<Prisma.LeadUpdateWithoutUserInput, Prisma.LeadUncheckedUpdateWithoutUserInput>
+}
+
+export type LeadUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.LeadScalarWhereInput
+  data: Prisma.XOR<Prisma.LeadUpdateManyMutationInput, Prisma.LeadUncheckedUpdateManyWithoutUserInput>
+}
+
+export type LeadScalarWhereInput = {
+  AND?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+  OR?: Prisma.LeadScalarWhereInput[]
+  NOT?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+  id?: Prisma.StringFilter<"Lead"> | string
+  email?: Prisma.StringFilter<"Lead"> | string
+  name?: Prisma.StringFilter<"Lead"> | string
+  company?: Prisma.StringFilter<"Lead"> | string
+  userId?: Prisma.StringNullableFilter<"Lead"> | string | null
+  campaignId?: Prisma.StringNullableFilter<"Lead"> | string | null
+  status?: Prisma.StringFilter<"Lead"> | string
+  consentAt?: Prisma.DateTimeNullableFilter<"Lead"> | Date | string | null
+  consentSource?: Prisma.StringNullableFilter<"Lead"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
 }
 
 export type LeadCreateWithoutCampaignInput = {
@@ -456,10 +617,12 @@ export type LeadCreateWithoutCampaignInput = {
   email: string
   name: string
   company: string
-  userId?: string | null
   status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutLeadsInput
 }
 
 export type LeadUncheckedCreateWithoutCampaignInput = {
@@ -469,6 +632,8 @@ export type LeadUncheckedCreateWithoutCampaignInput = {
   company: string
   userId?: string | null
   status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -499,19 +664,56 @@ export type LeadUpdateManyWithWhereWithoutCampaignInput = {
   data: Prisma.XOR<Prisma.LeadUpdateManyMutationInput, Prisma.LeadUncheckedUpdateManyWithoutCampaignInput>
 }
 
-export type LeadScalarWhereInput = {
-  AND?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
-  OR?: Prisma.LeadScalarWhereInput[]
-  NOT?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
-  id?: Prisma.StringFilter<"Lead"> | string
-  email?: Prisma.StringFilter<"Lead"> | string
-  name?: Prisma.StringFilter<"Lead"> | string
-  company?: Prisma.StringFilter<"Lead"> | string
-  userId?: Prisma.StringNullableFilter<"Lead"> | string | null
-  campaignId?: Prisma.StringNullableFilter<"Lead"> | string | null
-  status?: Prisma.StringFilter<"Lead"> | string
-  createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+export type LeadCreateManyUserInput = {
+  id?: string
+  email: string
+  name: string
+  company: string
+  campaignId?: string | null
+  status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LeadUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaign?: Prisma.CampaignUpdateOneWithoutLeadsNestedInput
+}
+
+export type LeadUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.StringFieldUpdateOperationsInput | string
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LeadUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.StringFieldUpdateOperationsInput | string
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LeadCreateManyCampaignInput = {
@@ -521,6 +723,8 @@ export type LeadCreateManyCampaignInput = {
   company: string
   userId?: string | null
   status?: string
+  consentAt?: Date | string | null
+  consentSource?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -530,10 +734,12 @@ export type LeadUpdateWithoutCampaignInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   company?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutLeadsNestedInput
 }
 
 export type LeadUncheckedUpdateWithoutCampaignInput = {
@@ -543,6 +749,8 @@ export type LeadUncheckedUpdateWithoutCampaignInput = {
   company?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -554,6 +762,8 @@ export type LeadUncheckedUpdateManyWithoutCampaignInput = {
   company?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  consentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  consentSource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -568,8 +778,11 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   userId?: boolean
   campaignId?: boolean
   status?: boolean
+  consentAt?: boolean
+  consentSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.Lead$userArgs<ExtArgs>
   campaign?: boolean | Prisma.Lead$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
@@ -581,8 +794,11 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userId?: boolean
   campaignId?: boolean
   status?: boolean
+  consentAt?: boolean
+  consentSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.Lead$userArgs<ExtArgs>
   campaign?: boolean | Prisma.Lead$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
@@ -594,8 +810,11 @@ export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userId?: boolean
   campaignId?: boolean
   status?: boolean
+  consentAt?: boolean
+  consentSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.Lead$userArgs<ExtArgs>
   campaign?: boolean | Prisma.Lead$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
@@ -607,24 +826,30 @@ export type LeadSelectScalar = {
   userId?: boolean
   campaignId?: boolean
   status?: boolean
+  consentAt?: boolean
+  consentSource?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "company" | "userId" | "campaignId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
+export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "company" | "userId" | "campaignId" | "status" | "consentAt" | "consentSource" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
 export type LeadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.Lead$userArgs<ExtArgs>
   campaign?: boolean | Prisma.Lead$campaignArgs<ExtArgs>
 }
 export type LeadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.Lead$userArgs<ExtArgs>
   campaign?: boolean | Prisma.Lead$campaignArgs<ExtArgs>
 }
 export type LeadIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.Lead$userArgs<ExtArgs>
   campaign?: boolean | Prisma.Lead$campaignArgs<ExtArgs>
 }
 
 export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Lead"
   objects: {
+    user: Prisma.$UserPayload<ExtArgs> | null
     campaign: Prisma.$CampaignPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -635,6 +860,8 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     userId: string | null
     campaignId: string | null
     status: string
+    consentAt: Date | null
+    consentSource: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["lead"]>
@@ -1031,6 +1258,7 @@ readonly fields: LeadFieldRefs;
  */
 export interface Prisma__LeadClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.Lead$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   campaign<T extends Prisma.Lead$campaignArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$campaignArgs<ExtArgs>>): Prisma.Prisma__CampaignClient<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1068,6 +1296,8 @@ export interface LeadFieldRefs {
   readonly userId: Prisma.FieldRef<"Lead", 'String'>
   readonly campaignId: Prisma.FieldRef<"Lead", 'String'>
   readonly status: Prisma.FieldRef<"Lead", 'String'>
+  readonly consentAt: Prisma.FieldRef<"Lead", 'DateTime'>
+  readonly consentSource: Prisma.FieldRef<"Lead", 'String'>
   readonly createdAt: Prisma.FieldRef<"Lead", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Lead", 'DateTime'>
 }
@@ -1468,6 +1698,25 @@ export type LeadDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Leads to delete.
    */
   limit?: number
+}
+
+/**
+ * Lead.user
+ */
+export type Lead$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

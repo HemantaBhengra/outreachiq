@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { redis } from "../lib/redis";
+import { log } from "../observability/logger";
 import {
   CreateLeadInput,
   Lead,
@@ -23,11 +24,22 @@ async function invalidateUserLeadCache(userId?: string | null): Promise<void> {
       await redis.del(keys);
     }
   } catch (error) {
-    console.warn("Failed to invalidate lead cache:", error);
+    log("warn", "cache_operation_failed", {
+      operation: "invalidate_leads",
+      errorType: error instanceof Error ? error.name : "UnknownError",
+    });
   }
 }
 
 export class LeadRepository {
+  async campaignBelongsToUser(campaignId: string, userId: string): Promise<boolean> {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, userId },
+      select: { id: true },
+    });
+    return campaign !== null;
+  }
+
   async create(data: CreateLeadInput): Promise<Lead> {
     const lead = await prisma.lead.create({
       data: {
@@ -78,7 +90,10 @@ export class LeadRepository {
           return JSON.parse(cached) as PaginatedLeadsResult;
         }
       } catch (error) {
-        console.warn("Lead cache read failed:", error);
+        log("warn", "cache_operation_failed", {
+          operation: "read_leads",
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        });
       }
     }
 
@@ -119,7 +134,10 @@ export class LeadRepository {
       try {
         await redis.setEx(cacheKey, 300, JSON.stringify(result));
       } catch (error) {
-        console.warn("Lead cache write failed:", error);
+        log("warn", "cache_operation_failed", {
+          operation: "write_leads",
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        });
       }
     }
 

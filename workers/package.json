@@ -1,10 +1,12 @@
 {
   "name": "workers",
   "version": "1.0.0",
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "tsx src/index.ts",
+    "test": "node --experimental-strip-types --test src/services/emailProvider.service.test.ts src/services/idempotency.service.test.ts src/services/retryPolicy.test.ts"
   },
   "keywords": [],
   "author": "",
@@ -17,11 +19,16 @@
     "bull": "^4.16.5",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
-    "redis": "^6.2.1"
+    "redis": "^6.2.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@types/node": "^26.6.3",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "bull": {
+      "uuid": "11.1.1"
+    }
   }
 }

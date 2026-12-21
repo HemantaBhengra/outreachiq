@@ -1,6 +1,7 @@
 export type StatusVariant =
   | 'draft'
   | 'active'
+  | 'queued'
   | 'paused'
   | 'completed'
   | 'sent'

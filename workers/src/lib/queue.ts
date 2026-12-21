@@ -1,6 +1,6 @@
 import Queue from "bull";
 import { workerEnv } from "../config/env";
-import { ProviderThrottleError } from "../types/error";
+import { emailBackoffDelay } from "../services/retryPolicy";
 
 const redisConfig = {
   host: workerEnv.REDIS_HOST,
@@ -16,19 +16,7 @@ export const emailQueue = new Queue("emails", {
   },
   settings: {
     backoffStrategies: {
-      custom: (attemptsMade, err) => {
-        if (err.name === "InvalidEmailDataError") {
-          return -1;
-        }
-        if (err.name === "ProviderThrottleError") {
-          const throttleErr = err as ProviderThrottleError;
-          if (throttleErr.retryAfterMs && throttleErr.retryAfterMs > 0) {
-            return throttleErr.retryAfterMs;
-          }
-          return Math.max(5000, 2000 * 2 ** (attemptsMade - 1));
-        }
-        return 1000 * 2 ** (attemptsMade - 1);
-      },
+      custom: (attemptsMade, err) => emailBackoffDelay(attemptsMade, err),
     },
   },
 });

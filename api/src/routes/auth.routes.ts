@@ -1,16 +1,15 @@
 import { Router } from "express";
 import { authController } from "../controllers/auth.controller";
+import { authMiddleware } from "../middlewares/auth.middleware";
+import { authRateLimit } from "../middlewares/rateLimit.middleware";
 import { validate } from "../middlewares/validate.middleware";
-import {  z } from "zod";
+import { loginSchema, signupSchema } from "../validators/auth.validator";
 
 const router = Router();
 
-const authSchema = z.object({
-    email: z.email("Invalid email"),
-    password: z.string().min(6,"Password must be at least 6 characters")
-})
+router.post("/signup", authRateLimit, validate(signupSchema), authController.signup);
+router.post("/login", authRateLimit, validate(loginSchema), authController.login);
+router.get("/me", authMiddleware, authController.me);
+router.post("/logout", authRateLimit, authMiddleware, authController.logout);
 
-router.post('/signup', validate(authSchema), authController.signup)
-router.post('/login', validate(authSchema), authController.login)
- 
-export default router
+export default router;

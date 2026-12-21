@@ -1,12 +1,8 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
 }
+
 generator workerClient {
   provider = "prisma-client"
   output   = "../../workers/src/generated/prisma"
@@ -16,18 +12,34 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id             String     @id @default(cuid())
+  email          String     @unique
+  hashedPassword String
+  campaigns      Campaign[] @relation("UserCampaigns")
+  leads          Lead[]     @relation("UserLeads")
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([email])
+}
+
 model Campaign {
-  id        String   @id @default(cuid())
-  name      String
-  subject   String
-  body      String
-  userId    String
-  status    String   @default("draft")
-  leads     Lead[]   @relation("CampaignLeads")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String          @id @default(cuid())
+  name       String
+  subject    String
+  body       String
+  userId     String
+  user       User            @relation("UserCampaigns", fields: [userId], references: [id], onDelete: Cascade)
+  status     String          @default("draft")
+  leads      Lead[]          @relation("CampaignLeads")
+  deliveries EmailDelivery[] @relation("CampaignDeliveries")
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
 
   @@index([userId])
+  @@index([userId, status])
+  @@index([userId, createdAt])
 }
 
 model Lead {
@@ -36,34 +48,62 @@ model Lead {
   name       String
   company    String
   userId     String?
+  user       User?     @relation("UserLeads", fields: [userId], references: [id], onDelete: SetNull)
   campaignId String?
-  campaign   Campaign? @relation("CampaignLeads", fields: [campaignId], references: [id])
+  campaign   Campaign? @relation("CampaignLeads", fields: [campaignId], references: [id], onDelete: SetNull)
   status     String    @default("pending")
+  consentAt  DateTime?
+  consentSource String?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
   @@index([userId])
+  @@index([userId, status])
+  @@index([userId, consentAt])
   @@index([campaignId])
-}
-
-model User {
-  id             String   @id @default(cuid())
-  email          String   @unique
-  hashedPassword String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@index([email])
+  @@index([campaignId, status])
 }
 
 model EmailDelivery {
-  id             String   @id @default(cuid())
-  idempotencyKey String   @unique
+  id             String       @id @default(cuid())
+  idempotencyKey String       @unique
+  providerMessageId String?   @unique
   campaignId     String?
-  email          String   
-  status         String @default("pending")
+  campaign       Campaign?    @relation("CampaignDeliveries", fields: [campaignId], references: [id], onDelete: SetNull)
+  email          String
+  status         String       @default("pending")
   sentAt         DateTime?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  acceptedAt     DateTime?
+  events         EmailEvent[] @relation("DeliveryEvents")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([campaignId, status])
+  @@index([status])
+  @@index([email])
 }
 
+model EmailEvent {
+  id              String         @id @default(cuid())
+  providerEventId String         @unique
+  deliveryId      String?
+  delivery        EmailDelivery? @relation("DeliveryEvents", fields: [deliveryId], references: [id], onDelete: SetNull)
+  email           String
+  type            String // delivered, bounced, complained, opened, clicked
+  payload         Json?
+  occurredAt      DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+
+  @@index([deliveryId])
+  @@index([email, type])
+}
+
+model SuppressionList {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  reason    String // unsubscribe, hard_bounce, complaint, manual
+  source    String?
+  createdAt DateTime @default(now())
+
+  @@index([reason])
+}

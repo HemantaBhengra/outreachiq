@@ -8,6 +8,8 @@ export interface Lead {
   userId?: string | null;
   campaignId?: string | null;
   status: string;
+  consentAt?: Date | null;
+  consentSource?: string | null;
   createdAt: Date;
   updatedAt?: Date;
 }
@@ -20,6 +22,8 @@ export interface UpdateLeadInput {
   company?: string;
   campaignId?: string | null;
   status?: LeadStatus;
+  consentAt?: Date | null;
+  consentSource?: string | null;
 }
 
 export interface LeadQueryOptions {

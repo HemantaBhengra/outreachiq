@@ -17,7 +17,7 @@ class UserRepository {
 
     async findByEmail(email: string){
         return await prisma.user.findUnique({
-            where:{email}
+            where:{email: email.trim().toLowerCase()}
         })
     }
 

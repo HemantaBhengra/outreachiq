@@ -14,6 +14,11 @@ const STATUS_STYLES: Record<
     badge: 'bg-[#635BFF]/10 text-[#635BFF]',
     dot: 'bg-[#635BFF]',
   },
+  queued: {
+    label: 'Queued',
+    badge: 'bg-blue-50 text-blue-700',
+    dot: 'bg-blue-600',
+  },
   paused: {
     label: 'Paused',
     badge: 'bg-amber-50 text-[#D97706]',

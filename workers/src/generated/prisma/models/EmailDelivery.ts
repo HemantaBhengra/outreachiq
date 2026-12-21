@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums.js"
-import type * as Prisma from "../internal/prismaNamespace.js"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model EmailDelivery
@@ -27,10 +27,12 @@ export type AggregateEmailDelivery = {
 export type EmailDeliveryMinAggregateOutputType = {
   id: string | null
   idempotencyKey: string | null
+  providerMessageId: string | null
   campaignId: string | null
   email: string | null
   status: string | null
   sentAt: Date | null
+  acceptedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,10 +40,12 @@ export type EmailDeliveryMinAggregateOutputType = {
 export type EmailDeliveryMaxAggregateOutputType = {
   id: string | null
   idempotencyKey: string | null
+  providerMessageId: string | null
   campaignId: string | null
   email: string | null
   status: string | null
   sentAt: Date | null
+  acceptedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -49,10 +53,12 @@ export type EmailDeliveryMaxAggregateOutputType = {
 export type EmailDeliveryCountAggregateOutputType = {
   id: number
   idempotencyKey: number
+  providerMessageId: number
   campaignId: number
   email: number
   status: number
   sentAt: number
+  acceptedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -62,10 +68,12 @@ export type EmailDeliveryCountAggregateOutputType = {
 export type EmailDeliveryMinAggregateInputType = {
   id?: true
   idempotencyKey?: true
+  providerMessageId?: true
   campaignId?: true
   email?: true
   status?: true
   sentAt?: true
+  acceptedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -73,10 +81,12 @@ export type EmailDeliveryMinAggregateInputType = {
 export type EmailDeliveryMaxAggregateInputType = {
   id?: true
   idempotencyKey?: true
+  providerMessageId?: true
   campaignId?: true
   email?: true
   status?: true
   sentAt?: true
+  acceptedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -84,10 +94,12 @@ export type EmailDeliveryMaxAggregateInputType = {
 export type EmailDeliveryCountAggregateInputType = {
   id?: true
   idempotencyKey?: true
+  providerMessageId?: true
   campaignId?: true
   email?: true
   status?: true
   sentAt?: true
+  acceptedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -168,10 +180,12 @@ export type EmailDeliveryGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type EmailDeliveryGroupByOutputType = {
   id: string
   idempotencyKey: string
+  providerMessageId: string | null
   campaignId: string | null
   email: string
   status: string
   sentAt: Date | null
+  acceptedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: EmailDeliveryCountAggregateOutputType | null
@@ -200,28 +214,37 @@ export type EmailDeliveryWhereInput = {
   NOT?: Prisma.EmailDeliveryWhereInput | Prisma.EmailDeliveryWhereInput[]
   id?: Prisma.StringFilter<"EmailDelivery"> | string
   idempotencyKey?: Prisma.StringFilter<"EmailDelivery"> | string
+  providerMessageId?: Prisma.StringNullableFilter<"EmailDelivery"> | string | null
   campaignId?: Prisma.StringNullableFilter<"EmailDelivery"> | string | null
   email?: Prisma.StringFilter<"EmailDelivery"> | string
   status?: Prisma.StringFilter<"EmailDelivery"> | string
   sentAt?: Prisma.DateTimeNullableFilter<"EmailDelivery"> | Date | string | null
+  acceptedAt?: Prisma.DateTimeNullableFilter<"EmailDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmailDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmailDelivery"> | Date | string
+  campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
+  events?: Prisma.EmailEventListRelationFilter
 }
 
 export type EmailDeliveryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  campaign?: Prisma.CampaignOrderByWithRelationInput
+  events?: Prisma.EmailEventOrderByRelationAggregateInput
 }
 
 export type EmailDeliveryWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   idempotencyKey?: string
+  providerMessageId?: string
   AND?: Prisma.EmailDeliveryWhereInput | Prisma.EmailDeliveryWhereInput[]
   OR?: Prisma.EmailDeliveryWhereInput[]
   NOT?: Prisma.EmailDeliveryWhereInput | Prisma.EmailDeliveryWhereInput[]
@@ -229,17 +252,22 @@ export type EmailDeliveryWhereUniqueInput = Prisma.AtLeast<{
   email?: Prisma.StringFilter<"EmailDelivery"> | string
   status?: Prisma.StringFilter<"EmailDelivery"> | string
   sentAt?: Prisma.DateTimeNullableFilter<"EmailDelivery"> | Date | string | null
+  acceptedAt?: Prisma.DateTimeNullableFilter<"EmailDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"EmailDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EmailDelivery"> | Date | string
-}, "id" | "idempotencyKey">
+  campaign?: Prisma.XOR<Prisma.CampaignNullableScalarRelationFilter, Prisma.CampaignWhereInput> | null
+  events?: Prisma.EmailEventListRelationFilter
+}, "id" | "idempotencyKey" | "providerMessageId">
 
 export type EmailDeliveryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   campaignId?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EmailDeliveryCountOrderByAggregateInput
@@ -253,10 +281,12 @@ export type EmailDeliveryScalarWhereWithAggregatesInput = {
   NOT?: Prisma.EmailDeliveryScalarWhereWithAggregatesInput | Prisma.EmailDeliveryScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"EmailDelivery"> | string
   idempotencyKey?: Prisma.StringWithAggregatesFilter<"EmailDelivery"> | string
+  providerMessageId?: Prisma.StringNullableWithAggregatesFilter<"EmailDelivery"> | string | null
   campaignId?: Prisma.StringNullableWithAggregatesFilter<"EmailDelivery"> | string | null
   email?: Prisma.StringWithAggregatesFilter<"EmailDelivery"> | string
   status?: Prisma.StringWithAggregatesFilter<"EmailDelivery"> | string
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmailDelivery"> | Date | string | null
+  acceptedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EmailDelivery"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmailDelivery"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EmailDelivery"> | Date | string
 }
@@ -264,54 +294,68 @@ export type EmailDeliveryScalarWhereWithAggregatesInput = {
 export type EmailDeliveryCreateInput = {
   id?: string
   idempotencyKey: string
-  campaignId?: string | null
+  providerMessageId?: string | null
   email: string
   status?: string
   sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  campaign?: Prisma.CampaignCreateNestedOneWithoutDeliveriesInput
+  events?: Prisma.EmailEventCreateNestedManyWithoutDeliveryInput
 }
 
 export type EmailDeliveryUncheckedCreateInput = {
   id?: string
   idempotencyKey: string
+  providerMessageId?: string | null
   campaignId?: string | null
   email: string
   status?: string
   sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  events?: Prisma.EmailEventUncheckedCreateNestedManyWithoutDeliveryInput
 }
 
 export type EmailDeliveryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
-  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaign?: Prisma.CampaignUpdateOneWithoutDeliveriesNestedInput
+  events?: Prisma.EmailEventUpdateManyWithoutDeliveryNestedInput
 }
 
 export type EmailDeliveryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  events?: Prisma.EmailEventUncheckedUpdateManyWithoutDeliveryNestedInput
 }
 
 export type EmailDeliveryCreateManyInput = {
   id?: string
   idempotencyKey: string
+  providerMessageId?: string | null
   campaignId?: string | null
   email: string
   status?: string
   sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -319,10 +363,11 @@ export type EmailDeliveryCreateManyInput = {
 export type EmailDeliveryUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
-  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -330,21 +375,35 @@ export type EmailDeliveryUpdateManyMutationInput = {
 export type EmailDeliveryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmailDeliveryListRelationFilter = {
+  every?: Prisma.EmailDeliveryWhereInput
+  some?: Prisma.EmailDeliveryWhereInput
+  none?: Prisma.EmailDeliveryWhereInput
+}
+
+export type EmailDeliveryOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type EmailDeliveryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+  acceptedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -352,10 +411,12 @@ export type EmailDeliveryCountOrderByAggregateInput = {
 export type EmailDeliveryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+  acceptedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -363,76 +424,381 @@ export type EmailDeliveryMaxOrderByAggregateInput = {
 export type EmailDeliveryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
   campaignId?: Prisma.SortOrder
   email?: Prisma.SortOrder
   status?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
+  acceptedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
+export type EmailDeliveryNullableScalarRelationFilter = {
+  is?: Prisma.EmailDeliveryWhereInput | null
+  isNot?: Prisma.EmailDeliveryWhereInput | null
 }
 
+export type EmailDeliveryCreateNestedManyWithoutCampaignInput = {
+  create?: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput> | Prisma.EmailDeliveryCreateWithoutCampaignInput[] | Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput | Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput[]
+  createMany?: Prisma.EmailDeliveryCreateManyCampaignInputEnvelope
+  connect?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+}
+
+export type EmailDeliveryUncheckedCreateNestedManyWithoutCampaignInput = {
+  create?: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput> | Prisma.EmailDeliveryCreateWithoutCampaignInput[] | Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput | Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput[]
+  createMany?: Prisma.EmailDeliveryCreateManyCampaignInputEnvelope
+  connect?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+}
+
+export type EmailDeliveryUpdateManyWithoutCampaignNestedInput = {
+  create?: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput> | Prisma.EmailDeliveryCreateWithoutCampaignInput[] | Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput | Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput[]
+  upsert?: Prisma.EmailDeliveryUpsertWithWhereUniqueWithoutCampaignInput | Prisma.EmailDeliveryUpsertWithWhereUniqueWithoutCampaignInput[]
+  createMany?: Prisma.EmailDeliveryCreateManyCampaignInputEnvelope
+  set?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  disconnect?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  delete?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  connect?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  update?: Prisma.EmailDeliveryUpdateWithWhereUniqueWithoutCampaignInput | Prisma.EmailDeliveryUpdateWithWhereUniqueWithoutCampaignInput[]
+  updateMany?: Prisma.EmailDeliveryUpdateManyWithWhereWithoutCampaignInput | Prisma.EmailDeliveryUpdateManyWithWhereWithoutCampaignInput[]
+  deleteMany?: Prisma.EmailDeliveryScalarWhereInput | Prisma.EmailDeliveryScalarWhereInput[]
+}
+
+export type EmailDeliveryUncheckedUpdateManyWithoutCampaignNestedInput = {
+  create?: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput> | Prisma.EmailDeliveryCreateWithoutCampaignInput[] | Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput[]
+  connectOrCreate?: Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput | Prisma.EmailDeliveryCreateOrConnectWithoutCampaignInput[]
+  upsert?: Prisma.EmailDeliveryUpsertWithWhereUniqueWithoutCampaignInput | Prisma.EmailDeliveryUpsertWithWhereUniqueWithoutCampaignInput[]
+  createMany?: Prisma.EmailDeliveryCreateManyCampaignInputEnvelope
+  set?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  disconnect?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  delete?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  connect?: Prisma.EmailDeliveryWhereUniqueInput | Prisma.EmailDeliveryWhereUniqueInput[]
+  update?: Prisma.EmailDeliveryUpdateWithWhereUniqueWithoutCampaignInput | Prisma.EmailDeliveryUpdateWithWhereUniqueWithoutCampaignInput[]
+  updateMany?: Prisma.EmailDeliveryUpdateManyWithWhereWithoutCampaignInput | Prisma.EmailDeliveryUpdateManyWithWhereWithoutCampaignInput[]
+  deleteMany?: Prisma.EmailDeliveryScalarWhereInput | Prisma.EmailDeliveryScalarWhereInput[]
+}
+
+export type EmailDeliveryCreateNestedOneWithoutEventsInput = {
+  create?: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutEventsInput, Prisma.EmailDeliveryUncheckedCreateWithoutEventsInput>
+  connectOrCreate?: Prisma.EmailDeliveryCreateOrConnectWithoutEventsInput
+  connect?: Prisma.EmailDeliveryWhereUniqueInput
+}
+
+export type EmailDeliveryUpdateOneWithoutEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutEventsInput, Prisma.EmailDeliveryUncheckedCreateWithoutEventsInput>
+  connectOrCreate?: Prisma.EmailDeliveryCreateOrConnectWithoutEventsInput
+  upsert?: Prisma.EmailDeliveryUpsertWithoutEventsInput
+  disconnect?: Prisma.EmailDeliveryWhereInput | boolean
+  delete?: Prisma.EmailDeliveryWhereInput | boolean
+  connect?: Prisma.EmailDeliveryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EmailDeliveryUpdateToOneWithWhereWithoutEventsInput, Prisma.EmailDeliveryUpdateWithoutEventsInput>, Prisma.EmailDeliveryUncheckedUpdateWithoutEventsInput>
+}
+
+export type EmailDeliveryCreateWithoutCampaignInput = {
+  id?: string
+  idempotencyKey: string
+  providerMessageId?: string | null
+  email: string
+  status?: string
+  sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  events?: Prisma.EmailEventCreateNestedManyWithoutDeliveryInput
+}
+
+export type EmailDeliveryUncheckedCreateWithoutCampaignInput = {
+  id?: string
+  idempotencyKey: string
+  providerMessageId?: string | null
+  email: string
+  status?: string
+  sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  events?: Prisma.EmailEventUncheckedCreateNestedManyWithoutDeliveryInput
+}
+
+export type EmailDeliveryCreateOrConnectWithoutCampaignInput = {
+  where: Prisma.EmailDeliveryWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput>
+}
+
+export type EmailDeliveryCreateManyCampaignInputEnvelope = {
+  data: Prisma.EmailDeliveryCreateManyCampaignInput | Prisma.EmailDeliveryCreateManyCampaignInput[]
+  skipDuplicates?: boolean
+}
+
+export type EmailDeliveryUpsertWithWhereUniqueWithoutCampaignInput = {
+  where: Prisma.EmailDeliveryWhereUniqueInput
+  update: Prisma.XOR<Prisma.EmailDeliveryUpdateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedUpdateWithoutCampaignInput>
+  create: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedCreateWithoutCampaignInput>
+}
+
+export type EmailDeliveryUpdateWithWhereUniqueWithoutCampaignInput = {
+  where: Prisma.EmailDeliveryWhereUniqueInput
+  data: Prisma.XOR<Prisma.EmailDeliveryUpdateWithoutCampaignInput, Prisma.EmailDeliveryUncheckedUpdateWithoutCampaignInput>
+}
+
+export type EmailDeliveryUpdateManyWithWhereWithoutCampaignInput = {
+  where: Prisma.EmailDeliveryScalarWhereInput
+  data: Prisma.XOR<Prisma.EmailDeliveryUpdateManyMutationInput, Prisma.EmailDeliveryUncheckedUpdateManyWithoutCampaignInput>
+}
+
+export type EmailDeliveryScalarWhereInput = {
+  AND?: Prisma.EmailDeliveryScalarWhereInput | Prisma.EmailDeliveryScalarWhereInput[]
+  OR?: Prisma.EmailDeliveryScalarWhereInput[]
+  NOT?: Prisma.EmailDeliveryScalarWhereInput | Prisma.EmailDeliveryScalarWhereInput[]
+  id?: Prisma.StringFilter<"EmailDelivery"> | string
+  idempotencyKey?: Prisma.StringFilter<"EmailDelivery"> | string
+  providerMessageId?: Prisma.StringNullableFilter<"EmailDelivery"> | string | null
+  campaignId?: Prisma.StringNullableFilter<"EmailDelivery"> | string | null
+  email?: Prisma.StringFilter<"EmailDelivery"> | string
+  status?: Prisma.StringFilter<"EmailDelivery"> | string
+  sentAt?: Prisma.DateTimeNullableFilter<"EmailDelivery"> | Date | string | null
+  acceptedAt?: Prisma.DateTimeNullableFilter<"EmailDelivery"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"EmailDelivery"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"EmailDelivery"> | Date | string
+}
+
+export type EmailDeliveryCreateWithoutEventsInput = {
+  id?: string
+  idempotencyKey: string
+  providerMessageId?: string | null
+  email: string
+  status?: string
+  sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  campaign?: Prisma.CampaignCreateNestedOneWithoutDeliveriesInput
+}
+
+export type EmailDeliveryUncheckedCreateWithoutEventsInput = {
+  id?: string
+  idempotencyKey: string
+  providerMessageId?: string | null
+  campaignId?: string | null
+  email: string
+  status?: string
+  sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmailDeliveryCreateOrConnectWithoutEventsInput = {
+  where: Prisma.EmailDeliveryWhereUniqueInput
+  create: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutEventsInput, Prisma.EmailDeliveryUncheckedCreateWithoutEventsInput>
+}
+
+export type EmailDeliveryUpsertWithoutEventsInput = {
+  update: Prisma.XOR<Prisma.EmailDeliveryUpdateWithoutEventsInput, Prisma.EmailDeliveryUncheckedUpdateWithoutEventsInput>
+  create: Prisma.XOR<Prisma.EmailDeliveryCreateWithoutEventsInput, Prisma.EmailDeliveryUncheckedCreateWithoutEventsInput>
+  where?: Prisma.EmailDeliveryWhereInput
+}
+
+export type EmailDeliveryUpdateToOneWithWhereWithoutEventsInput = {
+  where?: Prisma.EmailDeliveryWhereInput
+  data: Prisma.XOR<Prisma.EmailDeliveryUpdateWithoutEventsInput, Prisma.EmailDeliveryUncheckedUpdateWithoutEventsInput>
+}
+
+export type EmailDeliveryUpdateWithoutEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  campaign?: Prisma.CampaignUpdateOneWithoutDeliveriesNestedInput
+}
+
+export type EmailDeliveryUncheckedUpdateWithoutEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  campaignId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type EmailDeliveryCreateManyCampaignInput = {
+  id?: string
+  idempotencyKey: string
+  providerMessageId?: string | null
+  email: string
+  status?: string
+  sentAt?: Date | string | null
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EmailDeliveryUpdateWithoutCampaignInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  events?: Prisma.EmailEventUpdateManyWithoutDeliveryNestedInput
+}
+
+export type EmailDeliveryUncheckedUpdateWithoutCampaignInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  events?: Prisma.EmailEventUncheckedUpdateManyWithoutDeliveryNestedInput
+}
+
+export type EmailDeliveryUncheckedUpdateManyWithoutCampaignInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type EmailDeliveryCountOutputType
+ */
+
+export type EmailDeliveryCountOutputType = {
+  events: number
+}
+
+export type EmailDeliveryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  events?: boolean | EmailDeliveryCountOutputTypeCountEventsArgs
+}
+
+/**
+ * EmailDeliveryCountOutputType without action
+ */
+export type EmailDeliveryCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailDeliveryCountOutputType
+   */
+  select?: Prisma.EmailDeliveryCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * EmailDeliveryCountOutputType without action
+ */
+export type EmailDeliveryCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailEventWhereInput
+}
 
 
 export type EmailDeliverySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   idempotencyKey?: boolean
+  providerMessageId?: boolean
   campaignId?: boolean
   email?: boolean
   status?: boolean
   sentAt?: boolean
+  acceptedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  campaign?: boolean | Prisma.EmailDelivery$campaignArgs<ExtArgs>
+  events?: boolean | Prisma.EmailDelivery$eventsArgs<ExtArgs>
+  _count?: boolean | Prisma.EmailDeliveryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["emailDelivery"]>
 
 export type EmailDeliverySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   idempotencyKey?: boolean
+  providerMessageId?: boolean
   campaignId?: boolean
   email?: boolean
   status?: boolean
   sentAt?: boolean
+  acceptedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  campaign?: boolean | Prisma.EmailDelivery$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["emailDelivery"]>
 
 export type EmailDeliverySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   idempotencyKey?: boolean
+  providerMessageId?: boolean
   campaignId?: boolean
   email?: boolean
   status?: boolean
   sentAt?: boolean
+  acceptedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  campaign?: boolean | Prisma.EmailDelivery$campaignArgs<ExtArgs>
 }, ExtArgs["result"]["emailDelivery"]>
 
 export type EmailDeliverySelectScalar = {
   id?: boolean
   idempotencyKey?: boolean
+  providerMessageId?: boolean
   campaignId?: boolean
   email?: boolean
   status?: boolean
   sentAt?: boolean
+  acceptedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EmailDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idempotencyKey" | "campaignId" | "email" | "status" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["emailDelivery"]>
+export type EmailDeliveryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idempotencyKey" | "providerMessageId" | "campaignId" | "email" | "status" | "sentAt" | "acceptedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["emailDelivery"]>
+export type EmailDeliveryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaign?: boolean | Prisma.EmailDelivery$campaignArgs<ExtArgs>
+  events?: boolean | Prisma.EmailDelivery$eventsArgs<ExtArgs>
+  _count?: boolean | Prisma.EmailDeliveryCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type EmailDeliveryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaign?: boolean | Prisma.EmailDelivery$campaignArgs<ExtArgs>
+}
+export type EmailDeliveryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  campaign?: boolean | Prisma.EmailDelivery$campaignArgs<ExtArgs>
+}
 
 export type $EmailDeliveryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EmailDelivery"
-  objects: {}
+  objects: {
+    campaign: Prisma.$CampaignPayload<ExtArgs> | null
+    events: Prisma.$EmailEventPayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     idempotencyKey: string
+    providerMessageId: string | null
     campaignId: string | null
     email: string
     status: string
     sentAt: Date | null
+    acceptedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["emailDelivery"]>
@@ -829,6 +1195,8 @@ readonly fields: EmailDeliveryFieldRefs;
  */
 export interface Prisma__EmailDeliveryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  campaign<T extends Prisma.EmailDelivery$campaignArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmailDelivery$campaignArgs<ExtArgs>>): Prisma.Prisma__CampaignClient<runtime.Types.Result.GetResult<Prisma.$CampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  events<T extends Prisma.EmailDelivery$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EmailDelivery$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -860,10 +1228,12 @@ export interface Prisma__EmailDeliveryClient<T, Null = never, ExtArgs extends ru
 export interface EmailDeliveryFieldRefs {
   readonly id: Prisma.FieldRef<"EmailDelivery", 'String'>
   readonly idempotencyKey: Prisma.FieldRef<"EmailDelivery", 'String'>
+  readonly providerMessageId: Prisma.FieldRef<"EmailDelivery", 'String'>
   readonly campaignId: Prisma.FieldRef<"EmailDelivery", 'String'>
   readonly email: Prisma.FieldRef<"EmailDelivery", 'String'>
   readonly status: Prisma.FieldRef<"EmailDelivery", 'String'>
   readonly sentAt: Prisma.FieldRef<"EmailDelivery", 'DateTime'>
+  readonly acceptedAt: Prisma.FieldRef<"EmailDelivery", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"EmailDelivery", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EmailDelivery", 'DateTime'>
 }
@@ -883,6 +1253,10 @@ export type EmailDeliveryFindUniqueArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
+  /**
    * Filter, which EmailDelivery to fetch.
    */
   where: Prisma.EmailDeliveryWhereUniqueInput
@@ -901,6 +1275,10 @@ export type EmailDeliveryFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Ext
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
+  /**
    * Filter, which EmailDelivery to fetch.
    */
   where: Prisma.EmailDeliveryWhereUniqueInput
@@ -918,6 +1296,10 @@ export type EmailDeliveryFindFirstArgs<ExtArgs extends runtime.Types.Extensions.
    * Omit specific fields from the EmailDelivery
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
   /**
    * Filter, which EmailDelivery to fetch.
    */
@@ -967,6 +1349,10 @@ export type EmailDeliveryFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Exte
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
+  /**
    * Filter, which EmailDelivery to fetch.
    */
   where?: Prisma.EmailDeliveryWhereInput
@@ -1014,6 +1400,10 @@ export type EmailDeliveryFindManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the EmailDelivery
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
   /**
    * Filter, which EmailDeliveries to fetch.
    */
@@ -1063,6 +1453,10 @@ export type EmailDeliveryCreateArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
+  /**
    * The data needed to create a EmailDelivery.
    */
   data: Prisma.XOR<Prisma.EmailDeliveryCreateInput, Prisma.EmailDeliveryUncheckedCreateInput>
@@ -1096,6 +1490,10 @@ export type EmailDeliveryCreateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    */
   data: Prisma.EmailDeliveryCreateManyInput | Prisma.EmailDeliveryCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1110,6 +1508,10 @@ export type EmailDeliveryUpdateArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the EmailDelivery
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
   /**
    * The data needed to update a EmailDelivery.
    */
@@ -1162,6 +1564,10 @@ export type EmailDeliveryUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    * Limit how many EmailDeliveries to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1176,6 +1582,10 @@ export type EmailDeliveryUpsertArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the EmailDelivery
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
   /**
    * The filter to search for the EmailDelivery to update in case it exists.
    */
@@ -1203,6 +1613,10 @@ export type EmailDeliveryDeleteArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
+  /**
    * Filter which EmailDelivery to delete.
    */
   where: Prisma.EmailDeliveryWhereUniqueInput
@@ -1223,6 +1637,49 @@ export type EmailDeliveryDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * EmailDelivery.campaign
+ */
+export type EmailDelivery$campaignArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Campaign
+   */
+  select?: Prisma.CampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Campaign
+   */
+  omit?: Prisma.CampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CampaignInclude<ExtArgs> | null
+  where?: Prisma.CampaignWhereInput
+}
+
+/**
+ * EmailDelivery.events
+ */
+export type EmailDelivery$eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailEvent
+   */
+  select?: Prisma.EmailEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailEvent
+   */
+  omit?: Prisma.EmailEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailEventInclude<ExtArgs> | null
+  where?: Prisma.EmailEventWhereInput
+  orderBy?: Prisma.EmailEventOrderByWithRelationInput | Prisma.EmailEventOrderByWithRelationInput[]
+  cursor?: Prisma.EmailEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailEventScalarFieldEnum | Prisma.EmailEventScalarFieldEnum[]
+}
+
+/**
  * EmailDelivery without action
  */
 export type EmailDeliveryDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1234,4 +1691,8 @@ export type EmailDeliveryDefaultArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the EmailDelivery
    */
   omit?: Prisma.EmailDeliveryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailDeliveryInclude<ExtArgs> | null
 }

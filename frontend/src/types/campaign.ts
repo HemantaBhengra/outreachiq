@@ -28,6 +28,7 @@ export interface UpdateCampaignDto {
   subject?: string;
   body?: string;
   status?: CampaignStatus;
+  leadIds?: string[];
 }
 
 export interface CampaignsListResponse {

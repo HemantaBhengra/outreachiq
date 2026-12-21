@@ -8,8 +8,10 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/Campaign.js'
-export type * from './models/Lead.js'
-export type * from './models/User.js'
-export type * from './models/EmailDelivery.js'
-export type * from './commonInputTypes.js'
+export type * from './models/User.ts'
+export type * from './models/Campaign.ts'
+export type * from './models/Lead.ts'
+export type * from './models/EmailDelivery.ts'
+export type * from './models/EmailEvent.ts'
+export type * from './models/SuppressionList.ts'
+export type * from './commonInputTypes.ts'

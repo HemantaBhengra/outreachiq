@@ -18,6 +18,8 @@ interface ApiLead {
   company: string;
   userId?: string | null;
   campaignId?: string | null;
+  consentAt?: string | null;
+  consentSource?: string | null;
   status: string;
   createdAt: string;
   updatedAt: string;
@@ -35,6 +37,8 @@ function normalizeLead(l: ApiLead): LeadRecord {
     company: l.company,
     userId: l.userId ?? null,
     campaignId: l.campaignId ?? null,
+    consentAt: l.consentAt ?? null,
+    consentSource: l.consentSource ?? null,
     status,
     createdAt: l.createdAt,
     updatedAt: l.updatedAt,
@@ -45,9 +49,11 @@ export const leadService = {
   async getAll(): Promise<LeadsListResponse> {
     const session = authService.getStoredSession();
     if (session && !session.isMockSession) {
-      const { data } = await api.get<ApiLead[]>('/leads');
+      const { data } = await api.get<{ leads: ApiLead[]; total: number }>('/leads', {
+        params: { page: 1, limit: 100 },
+      });
       return {
-        leads: data.map(normalizeLead),
+        leads: data.leads.map(normalizeLead),
         isMockData: false,
       };
     }
@@ -66,6 +72,9 @@ export const leadService = {
         email: dto.email,
         name: dto.name,
         company: dto.company,
+        campaignId: dto.campaignId ?? null,
+        consentAt: dto.consentAt ?? null,
+        consentSource: dto.consentSource ?? null,
       });
       return normalizeLead(data);
     }
@@ -78,6 +87,8 @@ export const leadService = {
       name: dto.name,
       company: dto.company,
       campaignId: dto.campaignId ?? null,
+      consentAt: dto.consentAt ?? null,
+      consentSource: dto.consentSource ?? null,
       status: 'pending',
       createdAt: now,
       updatedAt: now,
@@ -115,5 +126,29 @@ export const leadService = {
 
     await new Promise((resolve) => setTimeout(resolve, 180));
     mockLeads = mockLeads.filter((l) => l.id !== id);
+  },
+
+  async importCsv(csv: string): Promise<{ imported: number; skippedDuplicates: number; invalidRows: Array<{ row: number; email: string; reason: string }> }> {
+    const session = authService.getStoredSession();
+    if (session && !session.isMockSession) {
+      const { data } = await api.post('/leads/import', { csv });
+      return data;
+    }
+    const rows = csv.split(/\r?\n/).map((line) => line.split(',').map((cell) => cell.trim().replace(/^"|"$/g, ''))).filter((row) => row.some(Boolean));
+    const invalidRows: Array<{ row: number; email: string; reason: string }> = [];
+    let imported = 0;
+    let skippedDuplicates = 0;
+    for (const [index, [email = '', name = '', company = '']] of rows.entries()) {
+      if (index === 0 && email.toLowerCase() === 'email') continue;
+      if (!/^\S+@\S+\.\S+$/.test(email) || !name || !company) {
+        invalidRows.push({ row: index + 1, email, reason: 'Email, name, and company are required.' });
+      } else if (mockLeads.some((lead) => lead.email.toLowerCase() === email.toLowerCase())) {
+        skippedDuplicates += 1;
+      } else {
+        mockLeads.unshift({ id: `lead_${Date.now()}_${index}`, email, name, company, campaignId: null, status: 'pending', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+        imported += 1;
+      }
+    }
+    return { imported, skippedDuplicates, invalidRows };
   },
 };

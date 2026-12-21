@@ -48,3 +48,14 @@ export function useDeleteCampaign() {
     },
   });
 }
+
+export function useLaunchCampaign() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => campaignService.launch(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: CAMPAIGNS_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
+    },
+  });
+}

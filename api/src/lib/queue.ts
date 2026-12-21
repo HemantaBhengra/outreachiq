@@ -17,3 +17,11 @@ export const emailQueue = new Queue<EmailJobPayload>("emails", {
     port,
   },
 });
+
+export const failedEmailsQueue = new Queue<EmailJobPayload & {
+  originalJobId?: string;
+  error?: string;
+  failedAt?: string;
+}>("failed-emails", {
+  redis: { host, port },
+});

@@ -39,7 +39,7 @@ export function FailedJobsSummary({ jobs }: FailedJobsSummaryProps) {
           <EmptyState
             icon={CheckCircle2}
             title="No failed jobs"
-            description="All queued email jobs are processing without errors."
+            description="Failed and exhausted deliveries will appear here if a job needs attention."
           />
         </div>
       ) : (

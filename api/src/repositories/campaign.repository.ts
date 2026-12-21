@@ -1,5 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { redis } from "../lib/redis";
+import { log } from "../observability/logger";
 import {
   Campaign,
   CreateCampaignInput,
@@ -21,7 +22,10 @@ async function invalidateUserCampaignCache(userId: string): Promise<void> {
       await redis.del(keys);
     }
   } catch (error) {
-    console.warn("Failed to invalidate campaign cache:", error);
+    log("warn", "cache_operation_failed", {
+      operation: "invalidate_campaigns",
+      errorType: error instanceof Error ? error.name : "UnknownError",
+    });
   }
 }
 
@@ -55,7 +59,10 @@ export class CampaignRepository {
           return JSON.parse(cached) as { campaigns: Campaign[]; total: number };
         }
       } catch (error) {
-        console.warn("Campaign cache read failed:", error);
+        log("warn", "cache_operation_failed", {
+          operation: "read_campaigns",
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        });
       }
     }
 
@@ -77,7 +84,10 @@ export class CampaignRepository {
       try {
         await redis.setEx(cacheKey, 300, JSON.stringify(result));
       } catch (error) {
-        console.warn("Campaign cache write failed:", error);
+        log("warn", "cache_operation_failed", {
+          operation: "write_campaigns",
+          errorType: error instanceof Error ? error.name : "UnknownError",
+        });
       }
     }
 
@@ -107,11 +117,17 @@ export class CampaignRepository {
   }
 
   async findEligibleRecipients(campaignId: string, userId: string) {
+    const suppressions = await prisma.suppressionList.findMany({
+      select: { email: true },
+    });
     return await prisma.lead.findMany({
       where: {
         campaignId,
         userId,
         status: { in: ["pending", "failed"] },
+        consentAt: { not: null },
+        consentSource: { not: null },
+        email: { notIn: suppressions.map((entry) => entry.email) },
       },
       select: {
         id: true,
@@ -150,6 +166,7 @@ export class CampaignRepository {
       totalLeads: Object.values(leadCounts).reduce((a, b) => a + b, 0),
       pendingLeads: leadCounts.pending ?? 0,
       sentDeliveries: deliveryCounts.sent ?? 0,
+      acceptedDeliveries: deliveryCounts.accepted ?? 0,
       processingDeliveries: deliveryCounts.processing ?? 0,
       failedDeliveries: deliveryCounts.failed ?? 0,
     };

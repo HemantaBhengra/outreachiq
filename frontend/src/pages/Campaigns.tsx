@@ -24,6 +24,7 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import {
   useCampaigns,
   useDeleteCampaign,
+  useLaunchCampaign,
   useUpdateCampaign,
 } from '../hooks/useCampaigns';
 import { useToast } from '../hooks/useToast';
@@ -34,7 +35,10 @@ import { formatNumber, formatRelativeDate } from '../utils/formatters';
 const STATUS_FILTERS: Array<{ value: 'all' | CampaignStatus; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'active', label: 'Active' },
+  { value: 'queued', label: 'Queued' },
+  { value: 'processing', label: 'Processing' },
   { value: 'draft', label: 'Draft' },
+  { value: 'failed', label: 'Failed' },
   { value: 'paused', label: 'Paused' },
   { value: 'completed', label: 'Completed' },
 ];
@@ -44,13 +48,14 @@ export function Campaigns() {
   const { data, isLoading, isError, error, refetch } = useCampaigns();
   const updateCampaign = useUpdateCampaign();
   const deleteCampaign = useDeleteCampaign();
+  const launchCampaign = useLaunchCampaign();
   const { showToast } = useToast();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | CampaignStatus>(
     'all'
   );
-  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(() => searchParams.get('create') === '1');
   const [editingCampaign, setEditingCampaign] =
     useState<CampaignRecord | null>(null);
   const [viewingCampaign, setViewingCampaign] =
@@ -60,8 +65,6 @@ export function Campaigns() {
 
   useEffect(() => {
     if (searchParams.get('create') === '1') {
-      setEditingCampaign(null);
-      setWizardOpen(true);
       searchParams.delete('create');
       setSearchParams(searchParams, { replace: true });
     }
@@ -83,15 +86,15 @@ export function Campaigns() {
   }, [campaigns, search, statusFilter]);
 
   async function handleTogglePause(campaign: CampaignRecord) {
-    const nextStatus: CampaignStatus =
-      campaign.status === 'active' ? 'paused' : 'active';
+    const shouldPause = ['active', 'queued', 'processing'].includes(campaign.status);
+    const nextStatus: CampaignStatus = shouldPause ? 'paused' : 'active';
     try {
       await updateCampaign.mutateAsync({
         id: campaign.id,
         dto: { status: nextStatus },
       });
       showToast(
-        nextStatus === 'active' ? 'Campaign resumed.' : 'Campaign paused.'
+        shouldPause ? 'Campaign paused.' : 'Campaign resumed.'
       );
     } catch (err) {
       showToast(
@@ -112,6 +115,15 @@ export function Campaigns() {
         err instanceof Error ? err.message : 'Failed to delete campaign.',
         'error'
       );
+    }
+  }
+
+  async function handleLaunch(campaign: CampaignRecord) {
+    try {
+      const result = await launchCampaign.mutateAsync(campaign.id);
+      showToast(`Queued ${result.enqueuedCount} of ${result.totalRecipients} eligible recipients.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not launch campaign.', 'error');
     }
   }
 
@@ -200,23 +212,33 @@ export function Campaigns() {
           >
             <Eye className="h-3.5 w-3.5" />
           </button>
-          {(campaign.status === 'active' || campaign.status === 'paused') ? (
+          {(['active', 'queued', 'processing', 'paused'].includes(campaign.status)) ? (
             <button
               type="button"
               onClick={() => void handleTogglePause(campaign)}
               className="rounded-md p-1.5 text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#111827]"
-              title={campaign.status === 'active' ? 'Pause' : 'Resume'}
+              title={campaign.status === 'paused' ? 'Resume' : 'Pause'}
               aria-label={
-                campaign.status === 'active'
-                  ? `Pause ${campaign.name}`
-                  : `Resume ${campaign.name}`
+                campaign.status === 'paused' ? `Resume ${campaign.name}` : `Pause ${campaign.name}`
               }
             >
-              {campaign.status === 'active' ? (
-                <Pause className="h-3.5 w-3.5" />
-              ) : (
+              {campaign.status === 'paused' ? (
                 <Play className="h-3.5 w-3.5" />
+              ) : (
+                <Pause className="h-3.5 w-3.5" />
               )}
+            </button>
+          ) : null}
+          {(campaign.status === 'draft' || campaign.status === 'failed') ? (
+            <button
+              type="button"
+              onClick={() => void handleLaunch(campaign)}
+              disabled={launchCampaign.isPending}
+              className="rounded-md p-1.5 text-[#635BFF] transition-colors hover:bg-[#635BFF]/10 disabled:opacity-50"
+              title="Launch campaign"
+              aria-label={`Launch ${campaign.name}`}
+            >
+              <Send className="h-3.5 w-3.5" />
             </button>
           ) : null}
           <button
@@ -245,7 +267,7 @@ export function Campaigns() {
     },
   ];
 
-  const activeCount = campaigns.filter((c) => c.status === 'active').length;
+  const activeCount = campaigns.filter((c) => ['active', 'queued', 'processing'].includes(c.status)).length;
   const completedCount = campaigns.filter(
     (c) => c.status === 'completed'
   ).length;

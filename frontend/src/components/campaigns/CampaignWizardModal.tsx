@@ -46,6 +46,7 @@ export function CampaignWizardModal({
   const [quickName, setQuickName] = useState('');
   const [quickEmail, setQuickEmail] = useState('');
   const [quickCompany, setQuickCompany] = useState('');
+  const [quickConsent, setQuickConsent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { data: leadsData } = useLeads();
@@ -83,7 +84,7 @@ export function CampaignWizardModal({
         name: editingCampaign.name,
         subject: editingCampaign.subject,
         body: editingCampaign.body,
-        status: editingCampaign.status,
+        status: editingCampaign.status === 'active' ? 'active' : 'draft',
       });
       const assigned = (leadsData?.leads ?? [])
         .filter((l) => l.campaignId === editingCampaign.id)
@@ -105,8 +106,9 @@ export function CampaignWizardModal({
   const filteredLeads = useMemo(() => {
     const leads = leadsData?.leads ?? [];
     const q = leadSearch.trim().toLowerCase();
-    if (!q) return leads;
-    return leads.filter(
+    const eligible = leads.filter((lead) => Boolean(lead.consentAt && lead.consentSource));
+    if (!q) return eligible;
+    return eligible.filter(
       (l) =>
         l.name.toLowerCase().includes(q) ||
         l.email.toLowerCase().includes(q) ||
@@ -134,12 +136,16 @@ export function CampaignWizardModal({
         name: quickName.trim(),
         email: quickEmail.trim(),
         company: quickCompany.trim(),
+        ...(quickConsent
+          ? { consentAt: new Date().toISOString(), consentSource: 'Recorded by user in OutreachIQ' }
+          : {}),
       });
-      setSelectedLeadIds((prev) => [...prev, created.id]);
+      if (quickConsent) setSelectedLeadIds((prev) => [...prev, created.id]);
       setQuickName('');
       setQuickEmail('');
       setQuickCompany('');
-      showToast('Recipient added.');
+      setQuickConsent(false);
+      showToast(quickConsent ? 'Recipient added and eligible for campaigns.' : 'Recipient added. Record consent before selecting them for a campaign.');
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : 'Could not add recipient.',
@@ -169,7 +175,7 @@ export function CampaignWizardModal({
             name: formValues.name,
             subject: formValues.subject,
             body: formValues.body,
-            status: formValues.status as CampaignStatus,
+            leadIds: selectedLeadIds,
           },
         });
         showToast('Campaign updated.');
@@ -293,7 +299,7 @@ export function CampaignWizardModal({
             {...register('name')}
           />
 
-          <div>
+          {!isEditing ? <div>
             <label className="mb-1.5 block text-xs font-medium text-[#111827]">
               Initial state
             </label>
@@ -323,7 +329,7 @@ export function CampaignWizardModal({
                 );
               })}
             </div>
-          </div>
+          </div> : null}
         </div>
       ) : null}
 
@@ -439,6 +445,15 @@ export function CampaignWizardModal({
                 onChange={(e) => setQuickName(e.target.value)}
                 className="h-8 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs text-[#111827] focus:border-[#635BFF] focus:outline-none"
               />
+              <label className="col-span-full flex items-start gap-2 text-xs text-[#64748B]">
+                <input
+                  type="checkbox"
+                  checked={quickConsent}
+                  onChange={(event) => setQuickConsent(event.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-[#E5E7EB] text-[#635BFF] focus:ring-[#635BFF]"
+                />
+                <span>I have recorded this recipient’s consent to receive email. Consent is required for campaign sending.</span>
+              </label>
               <input
                 type="email"
                 placeholder="Email"
@@ -471,6 +486,7 @@ export function CampaignWizardModal({
             {selectedLeadIds.length} recipient
             {selectedLeadIds.length === 1 ? '' : 's'} selected
           </p>
+          <p className="text-xs text-[#64748B]">Only recipients with recorded consent appear here. Add consent details when creating a lead.</p>
         </div>
       ) : null}
 

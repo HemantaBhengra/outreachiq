@@ -4,7 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler";
 
 class LeadController {
   create = asyncHandler(async (req: Request, res: Response) => {
-    const { email, name, company, campaignId } = req.body;
+    const { email, name, company, campaignId, consentAt, consentSource } = req.body;
     const userId = req.userId as string;
 
     const lead = await leadService.createLead({
@@ -12,6 +12,8 @@ class LeadController {
       name,
       company,
       campaignId: campaignId ?? null,
+      consentAt: consentAt ? new Date(consentAt) : null,
+      consentSource: consentSource ?? null,
       userId,
     });
 
@@ -48,7 +50,11 @@ class LeadController {
   update = asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params as { id: string };
     const userId = req.userId as string;
-    const lead = await leadService.updateLead(id, userId, req.body);
+    const payload = { ...req.body };
+    if (typeof payload.consentAt === "string") {
+      payload.consentAt = new Date(payload.consentAt);
+    }
+    const lead = await leadService.updateLead(id, userId, payload);
 
     res.status(200).json(lead);
   });

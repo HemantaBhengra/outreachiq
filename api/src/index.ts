@@ -1,20 +1,21 @@
 import { app } from "./app";
 import { redis } from "./lib/redis";
 import config from "./config/config";
+import { log } from "./observability/logger";
 
 const startServer = async () => {
   try {
 
     await redis.connect()
-    console.log("Redis connected")
+    log("info", "dependency_connected", { dependency: "redis" });
 
     app.listen(config.PORT, () => {
-      console.log(
-        `Server running on port ${config.PORT} in ${config.NODE_ENV} mode`,
-      );
+      log("info", "server_started", { port: config.PORT, environment: config.NODE_ENV });
     });
   } catch (error) {
-    console.log(error)
+    log("error", "server_start_failed", {
+      errorType: error instanceof Error ? error.name : "UnknownError",
+    });
     process.exit(1)
   }
 };

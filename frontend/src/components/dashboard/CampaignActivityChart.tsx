@@ -74,6 +74,11 @@ export function CampaignActivityChart({ data }: CampaignActivityChartProps) {
       />
 
       <div className="px-4 py-4">
+        {data.length === 0 ? (
+          <div className="flex h-56 items-center justify-center rounded-lg bg-[#F8FAFC] px-6 text-center text-sm text-[#64748B]">
+            Daily delivery history is not available from the current analytics endpoint yet.
+          </div>
+        ) : (
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
@@ -121,6 +126,7 @@ export function CampaignActivityChart({ data }: CampaignActivityChartProps) {
             </AreaChart>
           </ResponsiveContainer>
         </div>
+        )}
       </div>
     </Card>
   );

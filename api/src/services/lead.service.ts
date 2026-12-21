@@ -27,7 +27,20 @@ export function parseCsvLines(csv: string): string[][] {
 export class LeadService {
   constructor(private repository: LeadRepository) {}
 
+  private async ensureCampaignOwnership(
+    campaignId: string | null | undefined,
+    userId: string
+  ): Promise<void> {
+    if (
+      campaignId &&
+      !(await this.repository.campaignBelongsToUser(campaignId, userId))
+    ) {
+      throw new NotFoundError("Campaign not found");
+    }
+  }
+
   async createLead(data: CreateLeadInput): Promise<Lead> {
+    await this.ensureCampaignOwnership(data.campaignId, data.userId ?? "");
     const normalizedEmail = data.email.trim().toLowerCase();
     const existing = await this.repository.findByEmail(normalizedEmail);
     if (existing) {
@@ -64,6 +77,7 @@ export class LeadService {
     data: UpdateLeadInput
   ): Promise<Lead> {
     await this.getLeadById(id, userId);
+    await this.ensureCampaignOwnership(data.campaignId, userId);
 
     const payload: UpdateLeadInput = { ...data };
     if (payload.email) {
@@ -83,6 +97,7 @@ export class LeadService {
     csv: string,
     campaignId?: string | null
   ): Promise<ImportLeadsResult> {
+    await this.ensureCampaignOwnership(campaignId, userId);
     const rows = parseCsvLines(csv);
     const invalidRows: ImportLeadsResult["invalidRows"] = [];
     const validLeads: CreateLeadInput[] = [];

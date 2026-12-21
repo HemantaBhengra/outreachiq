@@ -7,6 +7,7 @@ import type {
 import { api } from './api';
 
 const SESSION_KEY = 'outreachiq_preview_session';
+const PREVIEW_MODE_ENABLED = import.meta.env.VITE_ENABLE_PREVIEW_MODE === 'true';
 
 interface StoredSession extends AuthSession {
   token?: string;
@@ -56,7 +57,7 @@ export const authService = {
     } catch (error) {
       // Fall back to Preview Mode only when backend is unreachable
       const msg = error instanceof Error ? error.message : '';
-      if (msg.includes('Network Error') || msg.includes('timeout')) {
+      if (PREVIEW_MODE_ENABLED && (msg.includes('Network Error') || msg.includes('timeout'))) {
         const preview = buildPreviewSession(credentials.email);
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(preview));
         return { user: preview.user, isMockSession: true };
@@ -89,7 +90,7 @@ export const authService = {
       return { user: session.user, isMockSession: false };
     } catch (error) {
       const msg = error instanceof Error ? error.message : '';
-      if (msg.includes('Network Error') || msg.includes('timeout')) {
+      if (PREVIEW_MODE_ENABLED && (msg.includes('Network Error') || msg.includes('timeout'))) {
         const preview = buildPreviewSession(payload.email, payload.name);
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(preview));
         return { user: preview.user, isMockSession: true };
@@ -99,6 +100,13 @@ export const authService = {
   },
 
   async logout(): Promise<void> {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      const token = raw ? (JSON.parse(raw) as StoredSession).token : undefined;
+      if (token) await api.post('/auth/logout');
+    } catch {
+      // Clear local state even if the API is unavailable or the token expired.
+    }
     sessionStorage.removeItem(SESSION_KEY);
   },
 

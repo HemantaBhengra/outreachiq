@@ -63,7 +63,7 @@ export function Dashboard() {
         <>
           {/* Primary email delivery & engagement bar */}
           <Card>
-            <div className="grid grid-cols-2 divide-y divide-[#E5E7EB] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
+            <div className="grid grid-cols-2 divide-y divide-[#E5E7EB] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
               <div className="px-5 py-3.5">
                 <p className="text-xs font-medium text-[#64748B]">
                   Emails sent
@@ -86,16 +86,9 @@ export function Dashboard() {
               </div>
 
               <div className="px-5 py-3.5">
-                <p className="text-xs font-medium text-[#64748B]">Open rate</p>
+                <p className="text-xs font-medium text-[#64748B]">Delivery rate</p>
                 <p className="mt-1 text-2xl font-semibold tracking-[-0.03em] tabular-nums text-[#111827]">
-                  {data.stats.openRate.toFixed(1)}%
-                </p>
-              </div>
-
-              <div className="px-5 py-3.5">
-                <p className="text-xs font-medium text-[#64748B]">Reply rate</p>
-                <p className="mt-1 text-2xl font-semibold tracking-[-0.03em] tabular-nums text-[#111827]">
-                  {data.stats.replyRate.toFixed(1)}%
+                  {data.performance.deliveryRate.toFixed(1)}%
                 </p>
               </div>
 

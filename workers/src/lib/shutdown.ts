@@ -1,6 +1,8 @@
 import { prisma } from "./prisma";
 import { campaignQueue, emailQueue, failedEmailsQueue } from "./queue";
 import { redis } from "./redis";
+import { closeObservabilityServer } from "./observabilityServer";
+import { log } from "./logger";
 
 let isShuttingDown = false;
 
@@ -9,19 +11,28 @@ export async function shutdown(
   { exitProcess = true, timeoutMs = 15_000 } = {}
 ): Promise<void> {
   if (isShuttingDown) {
-    console.log(`Shutdown already in progress (received ${signal})`);
+    log("warn", "shutdown_already_in_progress", { signal });
     return;
   }
   isShuttingDown = true;
-  console.log(`\nReceived ${signal}. Starting graceful shutdown...`);
+  log("info", "shutdown_started", { signal });
 
   const forceTimer = setTimeout(() => {
-    console.error("Graceful shutdown timed out; forcing exit.");
+    log("error", "shutdown_timed_out");
     if (exitProcess) process.exit(1);
   }, timeoutMs);
   forceTimer.unref();
 
   let hadError = false;
+
+  try {
+    await closeObservabilityServer();
+  } catch (error) {
+    hadError = true;
+    log("error", "observability_server_close_failed", {
+      errorType: error instanceof Error ? error.name : "UnknownError",
+    });
+  }
 
   // 1. Close Bull queues (waits for active jobs in this worker to finish)
   const queueResults = await Promise.allSettled([
@@ -33,7 +44,9 @@ export async function shutdown(
   for (const result of queueResults) {
     if (result.status === "rejected") {
       hadError = true;
-      console.error("Error closing Bull queue:", result.reason);
+      log("error", "queue_close_failed", {
+        errorType: result.reason instanceof Error ? result.reason.name : "UnknownError",
+      });
     }
   }
 
@@ -44,7 +57,9 @@ export async function shutdown(
     }
   } catch (error) {
     hadError = true;
-    console.error("Error closing Redis client:", error);
+      log("error", "redis_close_failed", {
+        errorType: error instanceof Error ? error.name : "UnknownError",
+      });
   }
 
   // 3. Disconnect Prisma
@@ -52,11 +67,13 @@ export async function shutdown(
     await prisma.$disconnect();
   } catch (error) {
     hadError = true;
-    console.error("Error disconnecting Prisma:", error);
+      log("error", "database_disconnect_failed", {
+        errorType: error instanceof Error ? error.name : "UnknownError",
+      });
   }
 
   clearTimeout(forceTimer);
-  console.log("Graceful shutdown complete.");
+  log("info", "shutdown_complete", { hadError });
 
   if (exitProcess) {
     process.exit(hadError ? 1 : 0);
