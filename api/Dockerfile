@@ -11,7 +11,7 @@ RUN apt-get update \
 # and deployment migrations, even though the API runtime omits dev dependencies.
 FROM base AS prisma
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --include=dev --legacy-peer-deps
+RUN npm ci --include=dev --legacy-peer-deps
 COPY prisma ./prisma
 COPY prisma.config.ts ./prisma.config.ts
 ENV DATABASE_URL=postgresql://outreachiq:build-only@postgres:5432/outreachiq?schema=public
@@ -22,7 +22,7 @@ CMD ["npm", "run", "db:migrate"]
 
 FROM base AS runtime
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --legacy-peer-deps \
+RUN npm ci --omit=dev --legacy-peer-deps \
   && npm install --no-save --legacy-peer-deps prisma@^7.9.1
 COPY --from=prisma /app/generated ./generated
 COPY --from=prisma /app/prisma ./prisma
