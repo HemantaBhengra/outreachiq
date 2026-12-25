@@ -22,8 +22,11 @@ CMD ["npm", "run", "db:migrate"]
 
 FROM base AS runtime
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --legacy-peer-deps
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --legacy-peer-deps \
+  && npm install --no-save --legacy-peer-deps prisma@^7.9.1
 COPY --from=prisma /app/generated ./generated
+COPY --from=prisma /app/prisma ./prisma
+COPY --from=prisma /app/prisma.config.ts ./prisma.config.ts
 COPY src ./src
 
 EXPOSE 3000

@@ -1,15 +1,14 @@
 import { createClient } from "redis";
 import { log } from "../observability/logger";
+import { getNodeRedisOptions } from "./redisConfig";
 
-const host = process.env.REDIS_HOST || "localhost";
-const port = Number.parseInt(process.env.REDIS_PORT || "6379", 10) || 6379;
-
-const redis = createClient({
-  socket: {
-    host,
-    port,
-  },
-});
+const redis = createClient(
+  getNodeRedisOptions() as {
+    url?: string;
+    password?: string;
+    socket?: { host?: string; port?: number };
+  }
+);
 
 redis.on("error", (error) => log("error", "redis_client_error", {
   errorType: error.name,

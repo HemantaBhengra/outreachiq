@@ -1,13 +1,8 @@
 import { createClient } from "redis";
-import { workerEnv } from "../config/env";
 import { log } from "./logger";
+import { getNodeRedisOptions } from "./redisConfig";
 
-const redis = createClient({
-  socket: {
-    host: workerEnv.REDIS_HOST,
-    port: workerEnv.REDIS_PORT,
-  },
-});
+const redis = createClient(getNodeRedisOptions());
 
 redis.on("error", (error) => log("error", "redis_client_error", {
   errorType: error.name,

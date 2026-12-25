@@ -1,11 +1,9 @@
 import Queue from "bull";
 import { workerEnv } from "../config/env";
 import { emailBackoffDelay } from "../services/retryPolicy";
+import { getBullRedisOptions } from "./redisConfig";
 
-const redisConfig = {
-  host: workerEnv.REDIS_HOST,
-  port: workerEnv.REDIS_PORT,
-};
+const redisConfig = getBullRedisOptions();
 
 // Email job Queue with provider rate limiting and error-aware backoff
 export const emailQueue = new Queue("emails", {

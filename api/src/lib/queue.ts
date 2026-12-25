@@ -1,7 +1,7 @@
 import Queue from "bull";
+import { getBullRedisOptions } from "./redisConfig";
 
-const host = process.env.REDIS_HOST || "localhost";
-const port = Number.parseInt(process.env.REDIS_PORT || "6379", 10) || 6379;
+const redisConfig = getBullRedisOptions();
 
 export interface EmailJobPayload {
   email: string;
@@ -12,10 +12,7 @@ export interface EmailJobPayload {
 }
 
 export const emailQueue = new Queue<EmailJobPayload>("emails", {
-  redis: {
-    host,
-    port,
-  },
+  redis: redisConfig,
 });
 
 export const failedEmailsQueue = new Queue<EmailJobPayload & {
@@ -23,5 +20,5 @@ export const failedEmailsQueue = new Queue<EmailJobPayload & {
   error?: string;
   failedAt?: string;
 }>("failed-emails", {
-  redis: { host, port },
+  redis: redisConfig,
 });
